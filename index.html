@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F2F5;color:#141A4A;font-family:Montserrat,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#3F4A9A;text-decoration:none}a:hover{color:#141A4A;text-decoration:underline}
+input,select,button,textarea{font-family:inherit}
+input[type=range]{accent-color:#141A4A}
+@media (max-width:760px){input:not([type=range]),select,textarea{font-size:16px!important}}
+@keyframes aiaToast{0%{opacity:0;transform:translateY(16px) scale(.96)}10%{opacity:1;transform:none}85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}
+</style>
+</helmet>
+<div style="height:{{ rootH }};min-height:100vh;display:flex;flex-direction:column;overflow:{{ rootOv }}">
+  <header style="height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid #E6E7EC">
+    <div onClick="{{ goLib }}" style="cursor:pointer;display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0">
+      <img src="frontline-mark-v2.svg" alt="" style="width:28px;height:28px;display:block">
+      <span style="font-size:15px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ brandLabel }}</span>
+    </div>
+    <sc-if value="{{ showCrumb }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#5A6080;min-width:0;overflow:hidden">
+        <span style="color:#C5C9DA">/</span>
+        <span onClick="{{ goCourse }}" style="cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" style-hover="color:#141A4A">{{ crumbPart }}</span>
+        <sc-if value="{{ showCrumbM }}" hint-placeholder-val="{{ false }}">
+          <span style="color:#C5C9DA">/</span><span style="color:#141A4A;white-space:nowrap">{{ crumbMission }}</span>
+        </sc-if>
+      </div>
+    </sc-if>
+    <div style="flex:1"></div>
+    <sc-if value="{{ showPts }}" hint-placeholder-val="{{ true }}">
+      <span style="font-size:13px;font-weight:600;color:#5A6080;white-space:nowrap"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;color:#141A4A">{{ xp }}</span> pts</span>
+    </sc-if>
+    <div title="Switch between learning and creating courses" style="display:flex;padding:3px;border-radius:999px;background:#F1F2F5;gap:2px;flex:none">
+      <sc-for list="{{ roles }}" as="r" hint-placeholder-count="2">
+        <button onClick="{{ r.go }}" style="cursor:pointer;padding:7px 12px;border-radius:999px;border:none;background:{{ r.bg }};color:{{ r.fg }};font-size:13px;font-weight:700;white-space:nowrap">{{ r.t }}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <sc-if value="{{ isLib }}" hint-placeholder-val="{{ true }}">
+    <main data-screen-label="Dashboard" style="flex:1;width:100%;max-width:1120px;margin:0 auto;padding:44px 24px 64px;display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center">
+        <div style="width:56px;height:56px;border-radius:50%;background:#141A4A;color:#F2C774;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex:none">YN</div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px">
+          <span style="font-size:13px;font-weight:700;color:#5A6080">Participant dashboard</span>
+          <h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-0.03em">Welcome back</h1>
+          <span style="font-size:14px;color:#5A6080">{{ dashLine }}</span>
+        </div>
+      </div>
+
+      <div onClick="{{ resume }}" style="cursor:pointer;background:#141A4A;color:#fff;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));transition:transform .2s" style-hover="transform:translateY(-2px)">
+        <div style="min-height:200px;aspect-ratio:16/9;background:#1E2766"><sc-for list="{{ contImgs }}" as="ci" hint-placeholder-count="0"><img src="{{ ci.src }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-for></div>
+        <div style="padding:28px;display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <span style="font-size:13px;font-weight:700;color:#F2C774">{{ contKicker }}</span>
+          <span style="font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.02em;text-wrap:balance">{{ contTitle }}</span>
+          <span style="font-size:14px;color:#C9CEEC">{{ contMeta }}</span>
+          <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;max-width:320px"><div style="height:6px;border-radius:3px;background:#F2C774;width:{{ contPct }}"></div></div>
+          <span style="align-self:flex-start;margin-top:6px;padding:12px 22px;border-radius:999px;background:#F2C774;color:#141A4A;font-size:14px;font-weight:800">{{ resumeLabel }} →</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+          <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">My courses</h2>
+          <span style="font-size:13px;color:#5A6080">{{ myCount }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px">
+          <div style="background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <span style="font-size:12px;font-weight:700;color:#5A6080">Course</span>
+              <span style="font-size:19px;font-weight:800;letter-spacing:-0.01em">AI Analytics</span>
+            </div>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ dashParts }}" as="dp" hint-placeholder-count="2">
+                <div onClick="{{ dp.go }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EEF0F4" style-hover="color:#3F4A9A">
+                  <img src="{{ dp.src }}" alt="" style="width:64px;aspect-ratio:16/9;border-radius:6px;object-fit:cover;flex:none;background:#141A4A">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">{{ dp.t }}</span><span style="font-size:12px;color:#5A6080">{{ dp.meta }}</span></div>
+                  <span style="font-size:13px;font-weight:700">→</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:auto">
+              <div style="flex:1;height:6px;border-radius:3px;background:#ECEDF1;overflow:hidden"><div style="height:6px;border-radius:3px;background:#141A4A;width:{{ libPct }}"></div></div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A6080">{{ libPct }}</span>
+            </div>
+          </div>
+          <sc-for list="{{ myCourses }}" as="mc" hint-placeholder-count="0">
+            <div onClick="{{ mc.go }}" style="cursor:pointer;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s" style-hover="box-shadow:0 8px 24px rgba(20,26,74,.1)">
+              <img src="{{ mc.cover }}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#141A4A">
+              <div style="padding:18px 20px;display:flex;flex-direction:column;gap:8px;flex:1">
+                <span style="font-size:12px;font-weight:700;color:#5A6080">Course</span>
+                <span style="font-size:19px;font-weight:800;letter-spacing:-0.01em">{{ mc.title }}</span>
+                <span style="font-size:13px;line-height:1.5;color:#5A6080;text-wrap:pretty">{{ mc.desc }}</span>
+                <span style="font-size:13px;color:#5A6080">{{ mc.meta }}</span>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px">
+                  <div style="flex:1;height:6px;border-radius:3px;background:#ECEDF1;overflow:hidden"><div style="height:6px;border-radius:3px;background:#141A4A;width:{{ mc.pct }}"></div></div>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A6080">{{ mc.pct }}</span>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column">
+        <div style="background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:800">Achievements</span><span style="font-size:13px;color:#5A6080">{{ badgeCount }} of {{ badgeTotal }}</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ badgeCards }}" as="b" hint-placeholder-count="8">
+              <div title="{{ b.how }}" style="display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:{{ b.bg }}">
+                <span style="width:28px;height:28px;border-radius:50%;background:{{ b.tile }};color:{{ b.tileFg }};display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px">{{ b.code }}</span>
+                <span style="font-size:12px;font-weight:600;color:{{ b.fg }}">{{ b.name }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isCourse }}" hint-placeholder-val="{{ false }}">
+    <main data-screen-label="Course" style="flex:1;width:100%;max-width:880px;margin:0 auto;padding:48px 24px 64px;display:flex;flex-direction:column;gap:36px">
+      <div style="display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-end;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:540px">
+          <span onClick="{{ goLib }}" style="cursor:pointer;font-size:13px;font-weight:700;color:#5A6080">{{ crumbPart }}</span>
+          <h1 style="margin:0;font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-0.03em">{{ courseTitle }}</h1>
+          <p style="margin:0;font-size:15px;line-height:1.55;color:#5A6080;text-wrap:pretty">{{ courseSub }}</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+          <button onClick="{{ resume }}" style="cursor:pointer;padding:14px 26px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:15px;font-weight:700" style-hover="background:#2C3570">{{ resumeLabel }} →</button>
+          <span style="font-size:13px;color:#5A6080">{{ courseStat }}</span>
+        </div>
+      </div>
+      <sc-for list="{{ parts }}" as="pt" hint-placeholder-count="2">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px">
+            <span style="font-size:14px;font-weight:800">{{ pt.name }}</span>
+            <span style="font-size:12px;color:#5A6080">{{ pt.meta }}</span>
+          </div>
+          <div style="background:#fff;border-radius:16px;overflow:hidden">
+            <sc-for list="{{ pt.ms }}" as="m" hint-placeholder-count="4">
+              <div onClick="{{ m.go }}" style="cursor:{{ m.cursor }};display:flex;align-items:center;gap:16px;padding:16px 20px;border-top:{{ m.bt }};opacity:{{ m.op }}" style-hover="background:#F7F8FA">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;width:26px;flex:none;color:{{ m.numC }}">{{ m.num }}</span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                  <span style="font-size:15px;font-weight:700;line-height:1.3">{{ m.title }}</span>
+                  <span style="font-size:13px;color:#5A6080">{{ m.meta }}</span>
+                </div>
+                <span style="font-size:13px;font-weight:700;color:{{ m.stC }};white-space:nowrap">{{ m.status }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:14px;font-weight:800;padding:0 4px">Badges</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ badgeCards }}" as="b" hint-placeholder-count="8">
+            <div title="{{ b.how }}" style="display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:{{ b.bg }}">
+              <span style="width:30px;height:30px;border-radius:50%;background:{{ b.tile }};color:{{ b.tileFg }};display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500">{{ b.code }}</span>
+              <span style="font-size:13px;font-weight:600;color:{{ b.fg }}">{{ b.name }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:14px;font-weight:800;padding:0 4px">Case files <span style="font-weight:500;color:#5A6080">(optional)</span></span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ files }}" as="f" hint-placeholder-count="4">
+            <a href="{{ f.href }}" download="" title="{{ f.d }}" style="display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:#fff;font-size:13px;font-weight:600">{{ f.name }}<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5A6080">{{ f.type }}</span></a>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Player" style="flex:1;min-height:0;display:flex;flex-direction:{{ playDir }};gap:16px;padding:16px">
+      <section style="flex:{{ secFlex }};min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px">
+        <div id="aia-stage" style="flex:{{ stageFlex }};min-height:0;position:{{ fsPos }};inset:0;z-index:{{ fsZ }};background:{{ fsBg }};padding:{{ fsPad }};display:flex;align-items:center;justify-content:center">
+          <img src="{{ slideSrc }}" alt="{{ slideAlt }}" style="max-width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;box-shadow:0 8px 30px rgba(20,26,74,.12);display:block;background:#141A4A">
+          <sc-if value="{{ isFull }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:10px;align-items:center;color:#fff">
+              <button onClick="{{ slPrev }}" style="cursor:pointer;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(14,19,56,.6);color:#fff;font-size:16px">←</button>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;min-width:70px;text-align:center">{{ slCounter }}</span>
+              <button onClick="{{ slNext }}" style="cursor:pointer;width:44px;height:44px;border-radius:50%;border:none;background:#F2C774;color:#141A4A;font-size:16px">→</button>
+              <button onClick="{{ closeFull }}" style="cursor:pointer;height:44px;padding:0 18px;margin-left:10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(14,19,56,.6);color:#fff;font-size:14px;font-weight:700">Exit, Esc</button>
+            </div>
+          </sc-if>
+        </div>
+        <div style="flex:none;display:flex;align-items:center;gap:10px">
+          <button onClick="{{ slPrev }}" title="Previous slide" style="cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:15px">←</button>
+          <div style="flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none">
+            <sc-for list="{{ thumbs }}" as="t" hint-placeholder-count="5">
+              <button onClick="{{ t.go }}" title="{{ t.t }}" style="cursor:pointer;flex:none;width:76px;padding:0;border-radius:8px;border:2px solid {{ t.bd }};overflow:hidden;background:#141A4A;opacity:{{ t.op }}"><img src="{{ t.src }}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"></button>
+            </sc-for>
+          </div>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#5A6080;white-space:nowrap">{{ slCounter }}</span>
+          <button onClick="{{ slNext }}" title="Next slide" style="cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;border:none;background:#141A4A;color:#fff;font-size:15px">→</button>
+          <button onClick="{{ openFull }}" title="Full screen" style="cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"></path></svg></button>
+          <button onClick="{{ downloadPdf }}" title="Download the deck as PDF" style="cursor:pointer;flex:none;height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:13px;font-weight:700;white-space:nowrap">{{ pdfLabel }}</button>
+        </div>
+      </section>
+
+      <aside style="flex:{{ asideFlex }};min-width:{{ panelMinW }};max-width:{{ panelMaxW }};min-height:0;background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden">
+        <div style="flex:none;padding:14px 22px 6px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid #EEF0F4">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+            <span style="font-size:12px;font-weight:700;color:#5A6080;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ panelKicker }}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A6080;white-space:nowrap">{{ missionXp }}</span>
+          </div>
+          <span style="font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-0.01em">{{ missionTitle }}</span>
+          <div style="display:flex;gap:6px">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.go }}" title="{{ t.t }}" style="cursor:pointer;flex:1;padding:8px 0;border:none;background:transparent"><div style="height:5px;border-radius:3px;background:{{ t.bg }}"></div></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="flex:{{ asideFlex }};min-height:0;overflow-y:{{ bodyOv }};padding:20px 22px 24px;display:flex;flex-direction:column;gap:16px">
+          <sc-if value="{{ notSum }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:700;color:#5A6080">{{ tkCount }}</span>
+              <button onClick="{{ tkSlideGo }}" title="Show this slide" style="cursor:pointer;padding:4px 10px;border-radius:999px;border:none;background:{{ tkSlideBg }};color:#141A4A;font-size:12px;font-weight:700">{{ tkSlideLabel }}</button>
+              <span style="margin-left:auto;padding:4px 10px;border-radius:999px;background:{{ tkXpBg }};font-family:'IBM Plex Mono',monospace;font-size:12px;white-space:nowrap">{{ tkXp }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-0.015em;text-wrap:balance">{{ tkTitle }}</span>
+              <span style="font-size:14px;line-height:1.5;color:#5A6080;text-wrap:pretty">{{ tkDesc }}</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isGut }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ gutOpts }}" as="g" hint-placeholder-count="3">
+                <button onClick="{{ g.pick }}" style="cursor:pointer;text-align:left;padding:16px 18px;border-radius:14px;border:1.5px solid {{ g.bd }};background:{{ g.bg }};color:#141A4A;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center">
+                  <span style="font-size:13px;font-weight:800">Option {{ g.opt }}, {{ g.market }}</span>
+                  <span style="grid-row:span 2;font-size:26px;font-weight:800;letter-spacing:-0.03em">{{ g.big }}</span>
+                  <span style="font-size:13px;line-height:1.45;color:#3A4160">“{{ g.quote }}”</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isQuiz }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ qItems }}" as="it" hint-placeholder-count="3">
+                <div style="border:1.5px solid {{ it.bd }};background:{{ it.bg }};border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+                  <span style="font-size:15px;line-height:1.45;font-weight:500">{{ it.q }}</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    <sc-for list="{{ it.opts }}" as="o" hint-placeholder-count="2">
+                      <button onClick="{{ o.pick }}" style="cursor:pointer;max-width:100%;padding:7px 13px;border-radius:999px;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};font-size:13px;font-weight:700;text-align:left">{{ o.t }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ it.showWhy }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:13px;line-height:1.5;color:#3A4160">{{ it.why }}</span>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isKpi }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ kpiRows }}" as="k" hint-placeholder-count="4">
+                <div style="border:1.5px solid {{ k.bd }};background:{{ k.bg }};border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+                    <span style="font-size:15px;font-weight:800">{{ k.m }}</span>
+                    <span style="font-size:12px;color:#5A6080">{{ k.extra }}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:13px">
+                    <span>{{ k.rev }} − {{ k.pd }} − {{ k.mk }} − {{ k.rf }} =</span>
+                    <input value="{{ k.val }}" onChange="{{ k.set }}" placeholder="?" style="width:110px;text-align:right;padding:8px 12px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#141A4A">
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ kpiShow }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+                <sc-for list="{{ compare }}" as="c" hint-placeholder-count="4">
+                  <div style="background:{{ c.bg }};color:{{ c.fg }};border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+                    <span style="font-size:12px;font-weight:800">{{ c.title }}</span>
+                    <sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="4">
+                      <div style="display:flex;flex-direction:column;gap:3px">
+                        <div style="display:flex;justify-content:space-between;font-size:11px"><span>{{ b.m }}</span><span style="font-family:'IBM Plex Mono',monospace">{{ b.v }}</span></div>
+                        <div style="height:5px;background:{{ c.track }};border-radius:3px"><div style="height:5px;border-radius:3px;width:{{ b.w }};background:{{ b.c }};transition:width .6s"></div></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+              <p style="margin:0;font-size:14px;line-height:1.55;color:#3A4160;text-wrap:pretty">Each manager is right about their own metric. Revenue, growth and margin rank the markets differently, and none of them measures what the charter asks for: the incremental contribution of the next $250k.</p>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ isBrief }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:700;color:#5A6080">Your case</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ caseOpts }}" as="o" hint-placeholder-count="3">
+                  <button onClick="{{ o.pick }}" style="cursor:pointer;padding:7px 13px;border-radius:999px;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};font-size:13px;font-weight:700">{{ o.t }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ briefFields }}" as="f" hint-placeholder-count="4">
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#5A6080">{{ f.label }}
+                  <input value="{{ f.val }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}" style="padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:14px;font-weight:600;color:#141A4A">
+                </label>
+              </sc-for>
+            </div>
+            <div style="background:#141A4A;color:#fff;border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.5;font-weight:700;text-wrap:pretty">{{ briefSentence }}</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:700;color:#5A6080">Self-check: what is already clear before you collect data?</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ peerOpts }}" as="o" hint-placeholder-count="6">
+                  <button onClick="{{ o.pick }}" style="cursor:pointer;padding:7px 12px;border-radius:999px;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};font-size:13px;font-weight:700">{{ o.mark }} {{ o.t }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <button onClick="{{ toggleModelBrief }}" style="cursor:pointer;align-self:flex-start;padding:0;border:none;background:none;color:#3F4A9A;font-size:13px;font-weight:700">{{ modelBriefLabel }}</button>
+            <sc-if value="{{ showModelBrief }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#F2C774;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:12px;font-weight:700">PacificCart model, Owner: CEO / investment committee</span>
+                <span style="font-size:15px;line-height:1.5;font-weight:700">“We must decide how to allocate $250k of new investment by the start of Q4 2026 to improve incremental contribution after costs, subject to risk limits, operational capacity and budget.”</span>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ isGrain }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:4px;background:#ECEDF1;border-radius:999px;padding:3px;align-self:flex-start">
+              <sc-for list="{{ grainModes }}" as="gm" hint-placeholder-count="2">
+                <button onClick="{{ gm.pick }}" style="cursor:pointer;padding:7px 14px;border-radius:999px;border:none;background:{{ gm.bg }};color:{{ gm.fg }};font-size:12px;font-weight:700;white-space:nowrap">{{ gm.t }}</button>
+              </sc-for>
+            </div>
+            <div style="border:1px solid #E6E7EC;border-radius:12px;overflow:auto;max-height:300px;flex:none">
+              <div style="min-width:340px;font-family:'IBM Plex Mono',monospace;font-size:12px">
+                <div style="display:grid;grid-template-columns:1.4fr .5fr 1fr 1fr;padding:8px 12px;border-bottom:1px solid #E6E7EC;color:#5A6080;position:sticky;top:0;background:#fff">
+                  <span>order_id</span><span>line</span><span style="text-align:right">line_value</span><span style="text-align:right">order_total</span>
+                </div>
+                <sc-for list="{{ lines }}" as="l" hint-placeholder-count="8">
+                  <div style="display:grid;grid-template-columns:1.4fr .5fr 1fr 1fr;padding:5px 12px;background:{{ l.bg }};border-top:{{ l.bt }}">
+                    <span>{{ l.id }}</span><span>{{ l.ln }}</span><span style="text-align:right">{{ l.lv }}</span><span style="text-align:right;color:{{ l.otColor }};background:{{ l.otBg }};border-radius:4px;padding:0 4px">{{ l.ot }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700">Revenue of these 12 orders, USD
+              <input value="{{ grain }}" onChange="{{ setGrain }}" inputmode="decimal" placeholder="e.g. 120.50" style="max-width:200px;padding:10px 14px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:15px;font-family:'IBM Plex Mono',monospace;color:#141A4A">
+            </label>
+            <sc-if value="{{ grainShow }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+                <div style="border-radius:12px;padding:14px;background:#141A4A;color:#fff;display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:12px;color:#C9CEEC">Sum of line_value</span>
+                  <span style="font-size:22px;font-weight:800;color:#F2C774;font-family:'IBM Plex Mono',monospace">{{ grainRight }}</span>
+                  <span style="font-size:12px;line-height:1.4;color:#DADDF2">Correct. Same as each order total counted once.</span>
+                </div>
+                <div style="border:1.5px dashed #B4483C;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:12px;color:#3A4160">Sum of order_total, all 27 rows</span>
+                  <span style="font-size:22px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:#B4483C;text-decoration:line-through">{{ grainWrong }}</span>
+                  <span style="font-size:12px;line-height:1.4;color:#3A4160">Double-counted: {{ grainRatio }}× the real revenue.</span>
+                </div>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ isDef }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:13px;color:#5A6080">Tap a row to flag it. Flagged: {{ flagCount }}</span>
+            <div style="border:1px solid #E6E7EC;border-radius:12px;overflow-x:auto;flex:none">
+              <div style="min-width:440px;font-family:'IBM Plex Mono',monospace;font-size:12px">
+                <div style="display:grid;grid-template-columns:20px 1fr .8fr 1fr .7fr .8fr .7fr;gap:6px;padding:8px 12px;border-bottom:1px solid #E6E7EC;color:#5A6080">
+                  <span></span><span>record_id</span><span>month</span><span>market</span><span style="text-align:right">orders</span><span style="text-align:right">revenue</span><span style="text-align:right">refunds</span>
+                </div>
+                <sc-for list="{{ rawRows }}" as="r" hint-placeholder-count="12">
+                  <div onClick="{{ r.toggle }}" style="cursor:pointer;display:grid;grid-template-columns:20px 1fr .8fr 1fr .7fr .8fr .7fr;gap:6px;padding:7px 12px;border-bottom:1px solid #EEF0F4;background:{{ r.bg }}" style-hover="background:#F5F6FA">
+                    <span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #141A4A;background:{{ r.box }};align-self:center"></span>
+                    <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6">
+                      <span style="text-align:{{ c.al }};background:{{ c.bg }};border-radius:4px;padding:0 3px">{{ c.v }}</span>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <span style="font-size:15px;font-weight:800">Quality log</span>
+            <sc-if value="{{ logEmpty }}" hint-placeholder-val="{{ true }}">
+              <span style="font-size:13px;color:#5A6080">Flagged rows appear here.</span>
+            </sc-if>
+            <sc-for list="{{ qlog }}" as="q" hint-placeholder-count="0">
+              <div style="border:1.5px solid {{ q.bd }};border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500">{{ q.id }}</span><span style="font-size:12px;color:#5A6080">{{ q.sub }}</span></div>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+                  <select value="{{ q.rule }}" onChange="{{ q.setRule }}" title="Rule broken" style="min-width:0;padding:8px 10px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:13px;color:#141A4A">
+                    <sc-for list="{{ ruleOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.t }}</option></sc-for>
+                  </select>
+                  <select value="{{ q.fix }}" onChange="{{ q.setFix }}" title="Decision" style="min-width:0;padding:8px 10px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:13px;color:#141A4A">
+                    <sc-for list="{{ fixOpts }}" as="o" hint-placeholder-count="7"><option value="{{ o.v }}">{{ o.t }}</option></sc-for>
+                  </select>
+                </div>
+                <sc-if value="{{ q.showWhy }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:13px;line-height:1.5;color:#3A4160">{{ q.why }}</span>
+                </sc-if>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{ isSim }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <sc-for list="{{ simRows }}" as="s" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+                    <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700"><span style="width:10px;height:10px;border-radius:50%;background:{{ s.c }}"></span>{{ s.m }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">{{ s.v }}</span>
+                  </div>
+                  <input type="range" min="0" max="250" step="5" value="{{ s.raw }}" onChange="{{ s.set }}" style="width:100%">
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:700;color:#5A6080">Stop rules</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ simRules }}" as="o" hint-placeholder-count="3">
+                  <button onClick="{{ o.pick }}" style="cursor:pointer;padding:7px 12px;border-radius:999px;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};font-size:13px;font-weight:700;white-space:nowrap">{{ o.mark }} {{ o.t }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:#ECEDF1;flex:none">
+              <sc-for list="{{ simBar }}" as="b" hint-placeholder-count="5"><div title="{{ b.t }}" style="width:{{ b.w }};background:{{ b.c }};transition:width .3s"></div></sc-for>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+              <sc-for list="{{ simStats }}" as="m" hint-placeholder-count="4">
+                <div style="background:#F4F5F8;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:11px;font-weight:600;color:#5A6080">{{ m.l }}</span>
+                  <span style="font-size:18px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:{{ m.c }}">{{ m.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="border-radius:12px;padding:12px 14px;background:{{ simVerdictBg }};display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:15px;font-weight:800">{{ simVerdict }}</span>
+              <span style="font-size:13px;line-height:1.45;color:#3A4160">{{ simVerdictD }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+              <span style="font-size:12px;line-height:1.45;color:#5A6080">Naive projection assumes new spend earns the historical contribution per marketing dollar. The files cannot confirm that.</span>
+              <button onClick="{{ resetSim }}" style="cursor:pointer;flex:none;padding:0;border:none;background:none;color:#3F4A9A;font-size:13px;font-weight:700">Reset</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isBoss }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+              <sc-for list="{{ bossOpts }}" as="o" hint-placeholder-count="4">
+                <button onClick="{{ o.pick }}" style="cursor:pointer;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:14px;font-weight:800">{{ o.t }}</span><span style="font-size:12px;line-height:1.4;opacity:.85">{{ o.d }}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:700;color:#5A6080">The memo must include</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ memoOpts }}" as="o" hint-placeholder-count="7">
+                  <button onClick="{{ o.pick }}" style="cursor:pointer;padding:7px 12px;border-radius:999px;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};font-size:13px;font-weight:700">{{ o.t }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <textarea value="{{ memo }}" onChange="{{ setMemo }}" rows="4" placeholder="Opening paragraph: claim, evidence, options, risk, trigger." style="padding:12px 14px;border-radius:12px;border:1.5px solid #D9DBE3;background:#fff;font-size:14px;line-height:1.5;resize:vertical;color:#141A4A"></textarea>
+              <span style="font-size:12px;color:#5A6080;align-self:flex-end">{{ memoCount }}</span>
+            </div>
+            <sc-if value="{{ bossShow }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#141A4A;color:#fff;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px">
+                <span style="font-size:12px;font-weight:700;color:#F2C774">Model answer</span>
+                <p style="margin:0;font-size:14px;line-height:1.6;text-wrap:pretty">The files show historical revenue, costs and contribution. They do not show how a market responds to additional spend. Revenue, growth and margin each point to a different market, so none of the three pitches is defensible on its own. The defensible recommendation is a bounded test: a limited allocation with a max spend, a target contribution and a stop condition, with broader allocation or postponement as the alternatives, within risk limits and operational capacity.</p>
+                <span style="font-size:13px;color:#DADDF2">{{ gutLine }}</span>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ isNum }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ numRows }}" as="r" hint-placeholder-count="2">
+                <div style="border:1.5px solid {{ r.bd }};background:{{ r.bg }};border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap">
+                  <span style="flex:1 1 200px;font-size:14px;font-weight:600;line-height:1.4">{{ r.label }}</span>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <input value="{{ r.val }}" onChange="{{ r.set }}" inputmode="decimal" placeholder="?" style="width:100px;text-align:right;padding:8px 12px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#141A4A">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A6080;min-width:24px">{{ r.unit }}</span>
+                  </div>
+                  <sc-if value="{{ r.showAns }}" hint-placeholder-val="{{ false }}"><span style="flex-basis:100%;font-size:13px;color:#2C5A3E">Answer: {{ r.ans }}</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ numNoteShow }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:12px 14px;border-radius:12px;background:#F4F5F8;font-size:13px;line-height:1.5;color:#3A4160">{{ numNote }}</div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ isText }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <sc-for list="{{ textFields }}" as="f" hint-placeholder-count="3">
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#5A6080">{{ f.label }}
+                  <textarea value="{{ f.val }}" onChange="{{ f.set }}" rows="2" placeholder="{{ f.ph }}" style="padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:14px;line-height:1.45;resize:vertical;color:#141A4A"></textarea>
+                </label>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isSum }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:12px;font-weight:700;color:{{ sumC }}">{{ sumKicker }}</span>
+              <span style="font-size:22px;font-weight:800;letter-spacing:-0.02em;line-height:1.2">{{ sumTitle }}</span>
+              <span style="font-size:14px;line-height:1.5;color:#5A6080">{{ sumDesc }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ sumTasks }}" as="s" hint-placeholder-count="4">
+                <div onClick="{{ s.go }}" style="cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #EEF0F4" style-hover="color:#3F4A9A">
+                  <span style="width:18px;height:18px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;background:{{ s.bg }};border:1.5px solid {{ s.bd }}">{{ s.mark }}</span>
+                  <span style="flex:1;min-width:0;font-size:14px;line-height:1.35">{{ s.t }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A6080;white-space:nowrap">{{ s.r }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:700;color:#5A6080">Key rules from these slides</span>
+              <sc-for list="{{ rules }}" as="r" hint-placeholder-count="2">
+                <div style="padding:12px 14px;border-radius:12px;background:#F4F5F8;font-size:14px;font-weight:600;line-height:1.45">{{ r.t }}</div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <span style="font-size:12px;font-weight:700;color:#5A6080">Your outputs from this module</span>
+                <sc-for list="{{ outputs }}" as="o" hint-placeholder-count="2">
+                  <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#F4F5F8">
+                    <span style="width:22px;height:22px;border-radius:50%;flex:none;background:#141A4A;color:#F2C774;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">✓</span>
+                    <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:800">{{ o.t }}</span><span style="font-size:13px;line-height:1.45;color:#3A4160">{{ o.d }}</span></div>
+                  </div>
+                </sc-for>
+                <span style="font-size:13px;line-height:1.5;color:#3A4160">{{ wkNote }}</span>
+              </div>
+            </sc-if>
+          </sc-if>
+        </div>
+
+        <div style="flex:none;padding:14px 22px;border-top:1px solid #EEF0F4;display:flex;align-items:center;gap:10px">
+          <sc-if value="{{ hasCheck }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ footCheck }}" style="cursor:pointer;flex:none;padding:11px 20px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:14px;font-weight:700" style-hover="background:#2C3570">{{ footLabel }}</button>
+          </sc-if>
+          <span style="flex:1;min-width:0;font-size:13px;line-height:1.4;color:#3A4160">{{ footMsg }}</span>
+          <button onClick="{{ tkPrev }}" title="Previous task" style="cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:15px;visibility:{{ prevVis }}">←</button>
+          <button onClick="{{ tkNext }}" style="cursor:pointer;flex:none;padding:10px 18px;border-radius:999px;border:1.5px solid {{ nextBd }};background:{{ nextBg }};color:{{ nextFg }};font-size:14px;font-weight:700;white-space:nowrap">{{ tkNextLabel }}</button>
+        </div>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isStudio }}" hint-placeholder-val="{{ false }}">
+    <main data-screen-label="Studio" style="flex:1;width:100%;max-width:1120px;margin:0 auto;padding:44px 24px 64px;display:flex;flex-direction:column;gap:36px">
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:6px;max-width:580px">
+          <span style="font-size:13px;font-weight:700;color:#5A6080">Creator workspace</span>
+          <h1 style="margin:0;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-0.03em">Your courses</h1>
+          <p style="margin:0;font-size:15px;line-height:1.55;color:#5A6080;text-wrap:pretty">Turn a slide deck into an interactive course: upload slides, split them into lessons, add questions and publish to students.</p>
+        </div>
+        <button onClick="{{ newCourse }}" style="cursor:pointer;padding:14px 26px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:15px;font-weight:700;white-space:nowrap" style-hover="background:#2C3570">+ New course</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px">
+        <sc-for list="{{ howSteps }}" as="h" hint-placeholder-count="4">
+          <div style="background:#fff;border-radius:14px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start">
+            <span style="width:28px;height:28px;border-radius:50%;flex:none;background:#F2C774;color:#141A4A;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px">{{ h.n }}</span>
+            <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:800">{{ h.t }}</span><span style="font-size:13px;line-height:1.45;color:#5A6080">{{ h.d }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">My drafts and courses</h2>
+        <sc-if value="{{ noCourses }}" hint-placeholder-val="{{ true }}">
+          <div style="border:1.5px dashed #C5C9DA;border-radius:16px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+            <span style="font-size:16px;font-weight:800">No courses yet</span>
+            <span style="font-size:14px;line-height:1.5;color:#5A6080;max-width:440px">Start with New course, or copy one of the example modules below to see how a finished course is put together.</span>
+          </div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px">
+          <sc-for list="{{ studioCards }}" as="c" hint-placeholder-count="0">
+            <div style="background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column">
+              <div onClick="{{ c.edit }}" style="cursor:pointer;position:relative;aspect-ratio:16/9;background:#141A4A;display:flex;align-items:center;justify-content:center;color:#8A90AE;font-size:13px;font-weight:600">
+                <sc-if value="{{ c.hasCover }}" hint-placeholder-val="{{ false }}"><img src="{{ c.cover }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></sc-if>
+                <sc-if value="{{ c.noCover }}" hint-placeholder-val="{{ false }}"><span>No slides yet</span></sc-if>
+                <span style="position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:999px;background:{{ c.stBg }};color:{{ c.stFg }};font-size:12px;font-weight:700">{{ c.status }}</span>
+              </div>
+              <div style="padding:16px 18px;display:flex;flex-direction:column;gap:6px;flex:1">
+                <span style="font-size:17px;font-weight:800;letter-spacing:-0.01em">{{ c.title }}</span>
+                <span style="font-size:13px;color:#5A6080">{{ c.meta }}</span>
+                <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px;align-items:center">
+                  <button onClick="{{ c.edit }}" style="cursor:pointer;padding:9px 18px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:13px;font-weight:700">Edit</button>
+                  <button onClick="{{ c.preview }}" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:13px;font-weight:700">Preview</button>
+                  <button onClick="{{ c.del }}" style="cursor:pointer;margin-left:auto;padding:8px 10px;border:none;background:transparent;color:#B4483C;font-size:13px;font-weight:700">Delete</button>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">Start from an example</h2>
+          <span style="font-size:14px;line-height:1.5;color:#5A6080">The AI Analytics modules are already published. Copy one to get its slides and lessons as an editable draft.</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px">
+          <sc-for list="{{ tplCards }}" as="t" hint-placeholder-count="3">
+            <div style="background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column">
+              <img src="{{ t.src }}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#141A4A">
+              <div style="padding:16px 18px;display:flex;flex-direction:column;gap:6px;flex:1">
+                <span style="font-size:12px;font-weight:700;color:#5A6080">{{ t.label }}</span>
+                <span style="font-size:16px;font-weight:800">{{ t.title }}</span>
+                <span style="font-size:13px;color:#5A6080">{{ t.meta }}</span>
+                <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap">
+                  <button onClick="{{ t.use }}" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:1.5px solid #141A4A;background:#fff;color:#141A4A;font-size:13px;font-weight:700">Use as template</button>
+                  <button onClick="{{ t.view }}" style="cursor:pointer;padding:8px 12px;border:none;background:transparent;color:#3F4A9A;font-size:13px;font-weight:700">View as student</button>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isBuilder }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Course builder" style="flex:1;width:100%;max-width:1240px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+      <aside style="flex:1 1 240px;max-width:100%;background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:16px">
+        <span onClick="{{ goStudio }}" style="cursor:pointer;font-size:13px;font-weight:700;color:#5A6080" style-hover="color:#141A4A">← All courses</span>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+          <span style="font-size:17px;font-weight:800;line-height:1.25;letter-spacing:-0.01em">{{ bTitle }}</span>
+          <span style="padding:3px 10px;border-radius:999px;background:{{ bStBg }};color:{{ bStFg }};font-size:12px;font-weight:700">{{ bStatus }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <sc-for list="{{ bSteps }}" as="s" hint-placeholder-count="4">
+            <button onClick="{{ s.go }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:none;background:{{ s.bg }};text-align:left;color:#141A4A">
+              <span style="width:28px;height:28px;border-radius:50%;flex:none;border:1.5px solid {{ s.cBd }};background:{{ s.cBg }};color:{{ s.cFg }};display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px">{{ s.mark }}</span>
+              <span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:800">{{ s.t }}</span><span style="font-size:12px;color:#5A6080">{{ s.d }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <button onClick="{{ bPreview }}" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:14px;font-weight:700">Preview as student</button>
+        <span style="font-size:12px;color:#5A6080;text-align:center">Changes save automatically</span>
+      </aside>
+
+      <main style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <sc-if value="{{ bS1 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:18px">
+            <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">Course details</h2><span style="font-size:14px;color:#5A6080">Students see the title and description on their dashboard.</span></div>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Course title</span><input value="{{ bTitleVal }}" onChange="{{ bSetTitle }}" placeholder="e.g. Marketing analytics basics" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:15px;font-weight:600;color:#141A4A;outline:none" style-focus="border-color:#141A4A"></label>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Short description</span><textarea rows="3" value="{{ bDesc }}" onChange="{{ bSetDesc }}" placeholder="One or two sentences: what students will be able to do after the course." style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:14px;line-height:1.5;color:#141A4A;outline:none;resize:vertical" style-focus="border-color:#141A4A"></textarea></label>
+          </div>
+          <div style="background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px">
+            <span style="font-size:16px;font-weight:800">Settings</span>
+            <sc-for list="{{ bToggles }}" as="g" hint-placeholder-count="2">
+              <button onClick="{{ g.flip }}" style="cursor:pointer;display:flex;align-items:flex-start;gap:14px;text-align:left;border:none;background:transparent;padding:0;color:#141A4A">
+                <span style="position:relative;width:40px;height:24px;border-radius:12px;flex:none;background:{{ g.bg }};transition:background .2s;margin-top:1px"><span style="position:absolute;top:3px;left:{{ g.x }};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s"></span></span>
+                <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">{{ g.t }}</span><span style="font-size:13px;line-height:1.45;color:#5A6080">{{ g.d }}</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ bS2 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+              <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">Slides</h2><span style="font-size:14px;color:#5A6080">{{ bSlidesNote }}</span></div>
+              <sc-if value="{{ bHasSlides }}" hint-placeholder-val="{{ false }}">
+                <label style="cursor:pointer;padding:9px 16px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;font-size:13px;font-weight:700">Replace slides<input type="file" accept=".pdf,image/*" multiple="" onChange="{{ bUpload }}" style="display:none"></label>
+              </sc-if>
+            </div>
+            <sc-if value="{{ bBusy }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:14px 16px;border-radius:12px;background:#FBF3DF;font-size:14px;font-weight:700">{{ bBusyText }}</div>
+            </sc-if>
+            <sc-if value="{{ bNoSlides }}" hint-placeholder-val="{{ false }}">
+              <label style="cursor:pointer;border:1.5px dashed #C5C9DA;border-radius:14px;background:#F7F8FA;padding:44px 24px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center" style-hover="border-color:#141A4A">
+                <span style="width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">↑</span>
+                <span style="font-size:16px;font-weight:800">Upload your slides</span>
+                <span style="font-size:13px;line-height:1.5;color:#5A6080;max-width:360px">A PDF, or several images (PNG or JPG). Every page becomes one slide.</span>
+                <input type="file" accept=".pdf,image/*" multiple="" onChange="{{ bUpload }}" style="display:none">
+              </label>
+              <button onClick="{{ bSample }}" style="cursor:pointer;align-self:center;border:none;background:transparent;color:#3F4A9A;font-size:14px;font-weight:700">No file at hand? Try it with sample slides</button>
+            </sc-if>
+            <sc-if value="{{ bHasSlides }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow-y:auto">
+                <sc-for list="{{ bThumbs }}" as="t" hint-placeholder-count="8">
+                  <div style="position:relative;border-radius:8px;overflow:hidden;background:#141A4A"><img src="{{ t.src }}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"><span style="position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.92);font-family:'IBM Plex Mono',monospace;font-size:10px">{{ t.n }}</span></div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <div style="background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+              <div style="display:flex;flex-direction:column;gap:4px;max-width:460px"><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">Lessons</h2><span style="font-size:14px;line-height:1.5;color:#5A6080">A lesson is a group of slides with its own tasks. Set which slides belong to each lesson.</span></div>
+              <sc-if value="{{ bHasSlides }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button onClick="{{ bSplit }}" style="cursor:pointer;padding:9px 16px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:13px;font-weight:700">Split every 5 slides</button>
+                  <button onClick="{{ bAddLesson }}" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:13px;font-weight:700">+ Add lesson</button>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ bNoLessons }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:20px;border-radius:12px;background:#F7F8FA;font-size:14px;color:#5A6080;text-align:center">Upload slides first. They are split into lessons automatically, and you can adjust them here.</div>
+            </sc-if>
+            <sc-for list="{{ bLessons }}" as="l" hint-placeholder-count="0">
+              <div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:12px;border-radius:12px;border:1.5px solid {{ l.bd }}">
+                <img src="{{ l.src }}" alt="" style="width:104px;aspect-ratio:16/9;border-radius:6px;object-fit:cover;flex:none;background:#141A4A">
+                <div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px">
+                  <input value="{{ l.title }}" onChange="{{ l.setTitle }}" placeholder="Lesson title" style="width:100%;padding:8px 12px;border-radius:8px;border:1.5px solid #E6E7EC;background:#fff;font-size:15px;font-weight:700;color:#141A4A;outline:none" style-focus="border-color:#141A4A">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5A6080;flex-wrap:wrap">
+                    <span>Slides</span>
+                    <input type="number" min="1" value="{{ l.from }}" onChange="{{ l.setFrom }}" style="width:68px;padding:6px 8px;border-radius:8px;border:1.5px solid #E6E7EC;font-size:13px;color:#141A4A">
+                    <span>to</span>
+                    <input type="number" min="1" value="{{ l.to }}" onChange="{{ l.setTo }}" style="width:68px;padding:6px 8px;border-radius:8px;border:1.5px solid #E6E7EC;font-size:13px;color:#141A4A">
+                    <span>{{ l.meta }}</span>
+                  </div>
+                </div>
+                <button onClick="{{ l.del }}" title="Delete lesson" style="cursor:pointer;width:36px;height:36px;border-radius:50%;border:1.5px solid #E6E7EC;background:#fff;color:#B4483C;font-size:16px;flex:none">×</button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ bS3 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">Tasks</h2><span style="font-size:14px;line-height:1.5;color:#5A6080">Pick a lesson, then add questions. Each task opens next to the slide you link it to.</span></div>
+            <sc-if value="{{ bNoLessons }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:20px;border-radius:12px;background:#F7F8FA;font-size:14px;color:#5A6080;text-align:center">Add lessons in step 2 first.</div>
+            </sc-if>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{ bLessonTabs }}" as="l" hint-placeholder-count="0">
+                <button onClick="{{ l.go }}" style="cursor:pointer;padding:8px 14px;border-radius:999px;border:1.5px solid {{ l.bd }};background:{{ l.bg }};color:{{ l.fg }};font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ l.t }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ bHasLessons }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+              <div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ bTasks }}" as="t" hint-placeholder-count="0">
+                  <button onClick="{{ t.go }}" style="cursor:pointer;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid {{ t.bd }};background:#fff;color:#141A4A;display:flex;flex-direction:column;gap:4px">
+                    <span style="display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;color:#5A6080"><span>{{ t.kind }}</span><span>Slide {{ t.slide }}</span><span style="margin-left:auto;color:#B4483C">{{ t.warn }}</span></span>
+                    <span style="font-size:14px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.q }}</span>
+                  </button>
+                </sc-for>
+                <span style="font-size:12px;font-weight:700;color:#5A6080;margin-top:6px">Add a task</span>
+                <sc-for list="{{ bAddTypes }}" as="a" hint-placeholder-count="3">
+                  <button onClick="{{ a.add }}" style="cursor:pointer;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px dashed #C5C9DA;background:transparent;color:#141A4A;display:flex;flex-direction:column;gap:2px" style-hover="border-color:#141A4A;background:#fff">
+                    <span style="font-size:14px;font-weight:800">+ {{ a.t }}</span><span style="font-size:12px;color:#5A6080">{{ a.d }}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="flex:999 1 380px;min-width:0;background:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px">
+                <sc-if value="{{ bNoTask }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:28px 12px;text-align:center;display:flex;flex-direction:column;gap:6px"><span style="font-size:16px;font-weight:800">No tasks in this lesson yet</span><span style="font-size:14px;color:#5A6080">Choose a task type on the left.</span></div>
+                </sc-if>
+                <sc-if value="{{ bHasTask }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span style="padding:4px 12px;border-radius:999px;background:#F2C774;font-size:12px;font-weight:700">{{ bTKind }}</span>
+                    <button onClick="{{ bTDup }}" style="cursor:pointer;margin-left:auto;padding:7px 14px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:12px;font-weight:700">Duplicate</button>
+                    <button onClick="{{ bTDel }}" style="cursor:pointer;padding:7px 14px;border-radius:999px;border:1.5px solid #E9C9C4;background:#fff;color:#B4483C;font-size:12px;font-weight:700">Delete</button>
+                  </div>
+                  <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
+                    <img src="{{ bTSlideSrc }}" alt="" style="width:176px;aspect-ratio:16/9;border-radius:8px;object-fit:cover;display:block;background:#141A4A">
+                    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Shown next to</span>
+                      <select value="{{ bTSlide }}" onChange="{{ bTSetSlide }}" style="padding:9px 12px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:14px;color:#141A4A">
+                        <sc-for list="{{ bTSlideOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.t }}</option></sc-for>
+                      </select>
+                    </label>
+                  </div>
+                  <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Question</span><textarea rows="3" value="{{ bTQ }}" onChange="{{ bTSetQ }}" placeholder="What should the student answer?" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:15px;line-height:1.5;color:#141A4A;outline:none;resize:vertical" style-focus="border-color:#141A4A"></textarea></label>
+                  <sc-if value="{{ bTChoice }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:700">Answer options</span><span style="font-size:12px;color:#5A6080">Click the circle next to the correct answer.</span></div>
+                      <sc-for list="{{ bOpts }}" as="o" hint-placeholder-count="3">
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <button onClick="{{ o.mark }}" title="Mark as correct" style="cursor:pointer;width:28px;height:28px;border-radius:50%;flex:none;border:2px solid {{ o.bd }};background:{{ o.bg }};color:#fff;font-size:13px;font-weight:800;padding:0">{{ o.sym }}</button>
+                          <input value="{{ o.val }}" onChange="{{ o.set }}" placeholder="{{ o.ph }}" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:14px;color:#141A4A;outline:none" style-focus="border-color:#141A4A">
+                          <button onClick="{{ o.del }}" title="Remove option" style="cursor:pointer;width:32px;height:32px;border-radius:50%;flex:none;border:none;background:transparent;color:#8A90AE;font-size:16px">×</button>
+                        </div>
+                      </sc-for>
+                      <button onClick="{{ bAddOpt }}" style="cursor:pointer;align-self:flex-start;border:none;background:transparent;color:#3F4A9A;font-size:13px;font-weight:700;padding:4px 0">+ Add option</button>
+                      <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Explanation <span style="font-weight:500;color:#5A6080">(optional, shown after checking)</span></span><input value="{{ bTWhy }}" onChange="{{ bTSetWhy }}" placeholder="Why this answer is right" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;background:#fff;font-size:14px;color:#141A4A;outline:none"></label>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ bTNum }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
+                      <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Correct answer</span><input value="{{ bTAns }}" onChange="{{ bTSetAns }}" placeholder="e.g. 30000" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;font-size:14px;color:#141A4A"></label>
+                      <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Accepted margin ±</span><input value="{{ bTTol }}" onChange="{{ bTSetTol }}" placeholder="0" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;font-size:14px;color:#141A4A"></label>
+                      <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Unit <span style="font-weight:500;color:#5A6080">(optional)</span></span><input value="{{ bTUnit }}" onChange="{{ bTSetUnit }}" placeholder="USD, %" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;font-size:14px;color:#141A4A"></label>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ bTText }}" hint-placeholder-val="{{ false }}">
+                    <label style="display:flex;flex-direction:column;gap:6px;max-width:200px"><span style="font-size:13px;font-weight:700">Minimum words</span><input type="number" min="0" value="{{ bTMin }}" onChange="{{ bTSetMin }}" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #D9DBE3;font-size:14px;color:#141A4A"></label>
+                    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700">Model answer <span style="font-weight:500;color:#5A6080">(shown after submitting)</span></span><textarea rows="4" value="{{ bTModel }}" onChange="{{ bTSetModel }}" placeholder="A good answer would mention…" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #D9DBE3;font-size:14px;line-height:1.5;color:#141A4A;outline:none;resize:vertical"></textarea></label>
+                  </sc-if>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ bS4 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:18px">
+            <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">Review and publish</h2><span style="font-size:14px;line-height:1.5;color:#5A6080">{{ bPubNote }}</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <sc-for list="{{ bStats }}" as="s" hint-placeholder-count="3">
+                <div style="background:#F4F5F8;border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;gap:2px;min-width:110px"><span style="font-family:'IBM Plex Mono',monospace;font-size:22px">{{ s.v }}</span><span style="font-size:12px;font-weight:600;color:#5A6080">{{ s.l }}</span></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ bChecks }}" as="k" hint-placeholder-count="6">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EEF0F4">
+                  <span style="width:24px;height:24px;border-radius:50%;flex:none;background:{{ k.bg }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">{{ k.mark }}</span>
+                  <span style="flex:1;font-size:14px;line-height:1.4">{{ k.t }}</span>
+                  <sc-if value="{{ k.hasFix }}" hint-placeholder-val="{{ false }}"><button onClick="{{ k.fix }}" style="cursor:pointer;border:none;background:transparent;color:#3F4A9A;font-size:13px;font-weight:700">Fix →</button></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button onClick="{{ bPreview }}" style="cursor:pointer;padding:12px 22px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:14px;font-weight:700">Preview as student</button>
+              <button onClick="{{ bPublish }}" style="cursor:{{ bPubCur }};padding:12px 24px;border-radius:999px;border:none;background:{{ bPubBg }};color:{{ bPubFg }};font-size:14px;font-weight:700">{{ bPubLabel }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="display:flex;justify-content:space-between;gap:12px">
+          <button onClick="{{ bBack }}" style="cursor:pointer;padding:11px 20px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:14px;font-weight:700;visibility:{{ bBackVis }}">← Back</button>
+          <button onClick="{{ bNext }}" style="cursor:pointer;padding:11px 22px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:14px;font-weight:700;visibility:{{ bNextVis }}">{{ bNextLabel }}</button>
+        </div>
+      </main>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCPlay }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Course player" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:16px">
+      <sc-if value="{{ cpPreview }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#F2C774;border-radius:12px;padding:10px 16px">
+          <span style="flex:1;min-width:200px;font-size:14px;font-weight:700">Preview: this is what students see. Answers are not saved.</span>
+          <button onClick="{{ cpBack }}" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:13px;font-weight:700">Back to editor</button>
+        </div>
+      </sc-if>
+      <div style="flex:1;min-height:0;display:flex;flex-direction:{{ playDir }};gap:16px">
+        <section style="flex:{{ secFlex }};min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px">
+          <div style="flex:{{ stageFlex }};min-height:0;display:flex;align-items:center;justify-content:center">
+            <img src="{{ cpSlide }}" alt="" style="max-width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;box-shadow:0 8px 30px rgba(20,26,74,.12);display:block;background:#141A4A">
+          </div>
+          <div style="flex:none;display:flex;align-items:center;gap:10px">
+            <button onClick="{{ cpSlPrev }}" title="Previous slide" style="cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:15px">←</button>
+            <div style="flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none">
+              <sc-for list="{{ cpThumbs }}" as="t" hint-placeholder-count="5">
+                <button onClick="{{ t.go }}" style="cursor:pointer;flex:none;width:76px;padding:0;border-radius:8px;border:2px solid {{ t.bd }};overflow:hidden;background:#141A4A;opacity:{{ t.op }}"><img src="{{ t.src }}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"></button>
+              </sc-for>
+            </div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#5A6080;white-space:nowrap">{{ cpCounter }}</span>
+            <button onClick="{{ cpSlNext }}" title="Next slide" style="cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;border:none;background:#141A4A;color:#fff;font-size:15px">→</button>
+          </div>
+        </section>
+        <aside style="flex:{{ asideFlex }};min-width:{{ panelMinW }};max-width:{{ panelMaxW }};min-height:0;background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden">
+          <div style="flex:none;padding:14px 22px 6px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid #EEF0F4">
+            <span style="font-size:12px;font-weight:700;color:#5A6080;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cpKicker }}</span>
+            <select value="{{ cpLi }}" onChange="{{ cpSetLi }}" title="Choose a lesson" style="font-family:inherit;font-size:16px;font-weight:800;border:none;background:transparent;padding:0;color:#141A4A;cursor:pointer;max-width:100%;outline:none">
+              <sc-for list="{{ cpLessonOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}" disabled="{{ o.dis }}">{{ o.t }}</option></sc-for>
+            </select>
+            <div style="display:flex;gap:6px">
+              <sc-for list="{{ cpTabs }}" as="t" hint-placeholder-count="3">
+                <button onClick="{{ t.go }}" style="cursor:pointer;flex:1;padding:8px 0;border:none;background:transparent"><div style="height:5px;border-radius:3px;background:{{ t.bg }}"></div></button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="flex:{{ asideFlex }};min-height:0;overflow-y:{{ bodyOv }};padding:20px 22px 24px;display:flex;flex-direction:column;gap:16px">
+            <sc-if value="{{ cpHasTask }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-size:12px;font-weight:700;color:#5A6080">{{ cpCount }}</span>
+                <button onClick="{{ cpToSlide }}" style="cursor:pointer;padding:4px 10px;border-radius:999px;border:none;background:{{ cpSlBg }};color:#141A4A;font-size:12px;font-weight:700">{{ cpSlLabel }}</button>
+              </div>
+              <span style="font-size:20px;font-weight:800;line-height:1.3;letter-spacing:-0.015em;text-wrap:pretty">{{ cpQ }}</span>
+              <sc-if value="{{ cpIsChoice }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <sc-for list="{{ cpOpts }}" as="o" hint-placeholder-count="3">
+                    <button onClick="{{ o.pick }}" style="cursor:pointer;text-align:left;padding:13px 16px;border-radius:12px;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:#141A4A;font-size:14px;font-weight:600;line-height:1.4">{{ o.t }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ cpIsNum }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input value="{{ cpNum }}" onChange="{{ cpSetNum }}" placeholder="Your answer" style="width:100%;max-width:220px;padding:12px 14px;border-radius:10px;border:1.5px solid #D9DBE3;font-size:16px;font-family:'IBM Plex Mono',monospace;color:#141A4A;outline:none" style-focus="border-color:#141A4A">
+                  <span style="font-size:14px;font-weight:700">{{ cpUnit }}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ cpIsText }}" hint-placeholder-val="{{ false }}">
+                <textarea rows="7" value="{{ cpText }}" onChange="{{ cpSetText }}" placeholder="Write your answer" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #D9DBE3;font-size:14px;line-height:1.55;color:#141A4A;outline:none;resize:vertical" style-focus="border-color:#141A4A"></textarea>
+                <span style="font-size:12px;color:#5A6080">{{ cpWords }}</span>
+              </sc-if>
+              <sc-if value="{{ cpFbShow }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:14px 16px;border-radius:12px;background:{{ cpFbBg }};display:flex;flex-direction:column;gap:6px">
+                  <span style="font-size:14px;font-weight:800">{{ cpFb }}</span>
+                  <sc-if value="{{ cpWhyShow }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;line-height:1.55;color:#3A4160">{{ cpWhy }}</span></sc-if>
+                </div>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{ cpNoTask }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:20px;border-radius:12px;background:#F4F5F8;font-size:14px;line-height:1.5;color:#3A4160">This lesson has slides only. Go through them, then continue.</div>
+            </sc-if>
+          </div>
+          <div style="flex:none;padding:14px 22px;border-top:1px solid #EEF0F4;display:flex;align-items:center;gap:10px">
+            <sc-if value="{{ cpHasTask }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ cpCheck }}" style="cursor:{{ cpChkCur }};flex:none;padding:11px 20px;border-radius:999px;border:none;background:{{ cpChkBg }};color:{{ cpChkFg }};font-size:14px;font-weight:700">{{ cpCheckLabel }}</button>
+            </sc-if>
+            <span style="flex:1"></span>
+            <button onClick="{{ cpPrev }}" title="Previous task" style="cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:15px;visibility:{{ cpPrevVis }}">←</button>
+            <button onClick="{{ cpNext }}" style="cursor:pointer;flex:none;padding:10px 18px;border-radius:999px;border:1.5px solid {{ cpNextBd }};background:{{ cpNextBg }};color:{{ cpNextFg }};font-size:14px;font-weight:700;white-space:nowrap">{{ cpNextLabel }}</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeAdd }}" style="position:fixed;inset:0;z-index:100;background:rgba(20,26,74,.45);display:flex;align-items:center;justify-content:center;padding:24px">
+      <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;width:100%;max-width:520px;padding:28px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span style="font-size:22px;font-weight:800;letter-spacing:-0.02em">Add a presentation</span>
+          <span style="padding:4px 10px;border-radius:999px;background:#F2C774;font-size:12px;font-weight:700;white-space:nowrap">In development</span>
+        </div>
+        <div style="border:1.5px dashed #C5C9DA;border-radius:14px;background:#F7F8FA;padding:28px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center">
+          <span style="font-size:15px;font-weight:700">Drop a PDF or PPTX here</span>
+          <span style="font-size:13px;color:#5A6080">Upload is not available yet</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ addSteps }}" as="s" hint-placeholder-count="3">
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <span style="width:26px;height:26px;border-radius:50%;flex:none;background:#141A4A;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px">{{ s.n }}</span>
+              <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:800">{{ s.t }}</span><span style="font-size:13px;line-height:1.5;color:#5A6080">{{ s.d }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button onClick="{{ closeAdd }}" style="cursor:pointer;padding:11px 20px;border-radius:999px;border:1.5px solid #D9DBE3;background:#fff;color:#141A4A;font-size:14px;font-weight:700">Close</button>
+          <button onClick="{{ tryLecture }}" style="cursor:pointer;padding:11px 20px;border-radius:999px;border:none;background:#141A4A;color:#fff;font-size:14px;font-weight:700">See an example</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  {{ toastEl }}
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;answerMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;After attempt&quot;,&quot;Hidden&quot;],&quot;default&quot;:&quot;After attempt&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Course&quot;},&quot;lockMissions&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Course&quot;}}">
+const PART={A:'Block A, Problem to decision',B:'Block B, Data to evidence'},PTIME={A:'',B:''};
+const MIN=[0,12,12,15,10,12,20,12,20];
+const SPECIAL={gut:'Gut call: which market gets the money?',kpi:'Calculate Q3 contribution by market',brief:'Write and peer-review a decision brief',grain:'Grain trainer: what does one row represent?',defects:'Defect hunt and quality log',sim:'Allocation simulator',boss:'Recommendation to the CEO'};
+const SP={gut:[3,'Gut call','Which market deserves next quarter’s investment?','You are the CEO. Pick on instinct; lesson 08 comes back to it.',10],
+ kpi:[11,'Calculation','Calculate Q3 2026 contribution for every market','Contribution = Revenue − Product & delivery − Marketing − Refunds. USD.',40],
+ brief:[17,'Practice','Write your decision brief','Fill in the four blanks for your own case or PacificCart, then tick what your brief already makes clear.',70],
+ grain:[25,'Grain trainer','What does one row represent?','Vietnam order lines, 3 August 2026. One row is one product line; order_total repeats on every line of the order.',30],
+ defects:[26,'Defect hunt','Find the rows you can’t trust, then log them','Rules: record_id unique; orders > 0; revenue > 0, jumps above 3× need checking; refunds present and ≥ 0. Flagging a clean row costs 5 points.',100],
+ sim:[36,'Simulator','Split the $250k and set stop rules','Undeployed money stays in reserve. A bounded test keeps at least half in reserve, no market above $100k, and all three stop rules set.',40],
+ boss:[36,'Boss case','Recommend an allocation to the CEO','Pick a recommendation and the parts your memo must include.',85]};
+const tName=t=>Q2[t]?Q2[t].title:t[0]==='q'?QZ[t[1]][+t.slice(3)].t:SPECIAL[t];
+const FILES=[['Case brief','PacificCart_case_brief_and_data_dictionary.md','The business situation, the $250k decision and the meaning of every column.','MD'],['Monthly data, raw','pacificcart_monthly_raw.csv','As exported, defects included.','CSV'],['Monthly data, clean','pacificcart_monthly_clean.csv','Corrected version.','CSV'],['Order lines sample','pacificcart_order_lines_sample.csv','Vietnam order lines from 3 August 2026.','CSV']];
+const LESSONS=[
+ {short:'Overview',part:'',title:'From question to evidence',sl:[1,38],rules:[]},
+ {short:'Frame',part:'A',title:'Frame the decision, not the tool',sl:[3,7],rules:['Start from the decision and work backwards to evidence.','Human responsibility remains with the decision owner.','A project is not ready when its decision cannot be stated in one sentence.']},
+ {short:'Measure',part:'A',title:'Turn objectives into KPIs',sl:[8,11],rules:['A useful KPI changes how management evaluates an option.','Revenue is a measure of scale, not economic value or incremental return.','Contribution excludes overhead, tax and financing; never relabel it “net profit”.']},
+ {short:'AI’s role',part:'A',title:'What AI does in analytics, and who stays accountable',sl:[12,16],rules:['Fluent wording is not evidence.','Human validation and authorised data remain essential.']},
+ {short:'Brief',part:'A',title:'Mini-lab: write your own decision brief',sl:[17,18],rules:['Next: what evidence would justify this decision?']},
+ {short:'Evidence',part:'B',title:'Evidence before confidence',sl:[20,23],rules:['Do not infer incremental return from historical average margin.']},
+ {short:'Data quality',part:'B',title:'Raw does not mean reliable',sl:[24,28],rules:['Write the grain down before calculating a KPI.','Outlier detection should start a verification, not a silent deletion.']},
+ {short:'AI & sources',part:'B',title:'AI in data preparation and research',sl:[29,34],rules:['If a link is missing, the executive claim is not audit-ready.','No primary source + no definition + no model = reject the claim.']},
+ {short:'Recommend',part:'B',title:'Your recommendation to the CEO',sl:[35,38],rules:['Bring your case if possible. If not, use the fully provided PacificCart case.']}];
+const EVQ=[['Which market had the highest revenue in Q3 2026?',0,'In the clean monthly file: Indonesia, $255k.'],['Which market has the highest contribution margin?',0,'Calculated from the files: Vietnam, 16.4%.'],['How much extra contribution would each additional dollar generate in each market?',1,'Incremental ROI is not in the files: source is an experiment or pilot.'],['How were local currencies converted to USD?',2,'Not documented: the “Currency?” gap. Ask the data owner.'],['Can a market absorb more orders operationally?',2,'Capacity is a charter constraint with no data in the files. Ask operations.']];
+const QZ={
+1:[{k:'Slide 4',t:'Tool-first or decision-first?',d:'Which requests can an analyst actually start on?',opts:['Tool-first','Decision-first'],items:[['“Can AI analyse our sales and generate a dashboard?”',0,'No owner, no alternatives, no constraints, no success criterion.'],['“Where should we allocate $250k to improve incremental contribution within an acceptable risk limit?”',1,'Decision owner, alternatives, objective and risk boundary are all present.'],['“Let’s use machine learning to understand the market.”',0,'“Understand the market” is not a decision.']]},
+ {k:'Slide 5',t:'Four questions management actually needs answered',d:'Classify each PacificCart question.',opts:['Descriptive','Diagnostic','Predictive','Prescriptive'],items:[['Which market had the highest revenue in Q3 2026?',0,'What happened? Describe patterns across markets and time.'],['Why did Thailand’s revenue grow +51% year on year?',1,'Why might it have happened? Distinguish evidence from stories.'],['What revenue will Vietnam make in Q4 2026?',2,'What may happen next? Forecast with visible uncertainty.'],['Where should the $250k go?',3,'What should we do? Compare alternatives, costs and risks.']]},
+ {k:'Slide 7',t:'Decision charter',d:'Pick the PacificCart answer for each element.',items:[['Owner',['Market managers','CEO / investment committee','Finance team'],1,'Common failure: no named sponsor.'],['Decision',['Understand the market','Allocate $250k next quarter','Grow revenue'],1,'Common failure: “Understand the market”.'],['Objective',['Highest revenue','Fastest growth','Incremental contribution after costs'],2,'Common failure: revenue-only optimisation.'],['Constraints',['None, the budget is approved','Risk limits, capacity, budget','Market size only'],1,'Common failure: unstated trade-offs.']]}],
+2:[{k:'Slide 8',t:'The question tree',d:'From strategy to measurable tests. Which level is not in the PacificCart data yet?',opts:['Decision','Performance','Drivers','Incremental','Risk'],items:[['The level that needs a test plan',3,'Response to new spend is not in the historical files: plan a test.']]},
+ {k:'Slide 9',t:'Build a KPI tree, not a random list',d:'Match each formula to its level.',opts:['Commercial scale','Unit economics','Decision quality'],items:[['Revenue = Orders × Revenue per order',0,''],['Contribution = Revenue − Product & delivery − Marketing − Refunds',1,''],['Incremental contribution ÷ Invested $ + Downside exposure',2,'This is the level that evaluates the $250k option.']]}],
+3:[{k:'Slide 12',t:'Three different things called “AI analytics”',d:'Which tool fits each job?',opts:['BI / spreadsheets','Predictive models','Generative AI'],items:[['Sum Q3 revenue by market from the clean file',0,'Verify by recalculating from verified data.'],['Estimate next quarter’s orders per market',1,'Verify by testing accuracy on unseen observations.'],['Draft the first version of the CEO memo',2,'Can invent facts. Verify by opening and confirming every citation.']]},
+ {k:'Slide 13',t:'Delegate tasks to AI, not accountability',d:'Who does each task?',opts:['AI can help','Human must own'],items:[['Generate possible questions',0],['Approve objective and scope',1],['Find and organise candidate sources',0],['Verify provenance and definitions',1],['Suggest formulas or chart types',0],['Validate calculations and inference',1],['Draft and rephrase a memo',0],['Approve final claims and decision',1]]},
+ {k:'Slide 15',t:'From numbers to an insight',d:'Observation + Meaning + Uncertainty + Implication = Insight.',opts:['Observation','Insight'],items:[['“Vietnam reached $195k revenue in Q3.”',0,'Accurate, but not decision-ready.'],['“Vietnam contributes $32k on $195k revenue (16.4%), but we still lack the marginal response to additional spend.”',1,'A measurement plus a decision-relevant limitation.']]},
+ {k:'Slide 16',t:'A recommendation has five ingredients',d:'Match each PacificCart line to its ingredient.',opts:['Claim','Evidence','Options','Risk','Trigger'],items:[['Limited market test in Vietnam',0],['Strongest historical margin',1],['Broader allocation or postponement',2],['Historical margin ≠ marginal return',3],['Max spend, target contribution, stop condition',4]]}],
+5:[{k:'Slide 21',t:'A claim is not evidence',d:'What we actually know, or a hypothesis to test?',opts:['What we know','Claim to test'],items:[['Vietnam had the highest Q3 contribution margin in the teaching dataset.',0,'Historical, descriptive, not yet causal.'],['Vietnam will produce the highest return on a new $250k investment.',1,'Future, causal, incremental.'],['Thailand grew revenue +50.8% year on year.',0,'Historical and descriptive.'],['Thailand’s growth will continue if we add marketing.',1,'Future and causal.']]},
+ {k:'Slide 22',t:'Evidence is specific to the question',d:'No universal ranking: match source to claim.',opts:['Company records','Official data','Research & documents'],items:[['Refunds by market and month',0,'High relevance; potential recording bias.'],['Market size and demographics in Indonesia',1,'Reliable context; wrong granularity for unit economics.'],['Why customers in Thailand return products',2,'Useful explanations; variable representativeness.']]},
+ {k:'Slide 23',t:'Evidence map',d:'Where must each answer come from?',opts:['In the files','Needs a test','Ask the owner'],items:EVQ}],
+6:[{k:'Slide 24',t:'Six dimensions of data quality',d:'Which dimension does each problem break?',opts:['Accuracy','Completeness','Consistency','Timeliness','Validity','Provenance'],items:[['Refunds are blank for Indonesia, March 2025',1],['Orders recorded as −15',4],['One market reports in local currency, the others in USD',2],['The file stops in June although Q3 is being decided',3],['Revenue entered as 429,000 instead of 42,900',0],['Nobody can say which system exported the file',5]]}],
+7:[{k:'Slide 29',t:'What AI can safely do in data preparation',d:'Delegate suggestions; verify modifications.',opts:['Safe support','Not safe without review'],items:[['Propose validation rules',0],['Find suspicious rows',0],['Automatically replace missing refunds',1],['Generate formulas',0],['Delete outliers',1],['Infer units or combine unmatched records',1],['Document a reproducible checklist',0]]},
+ {k:'Slide 32',t:'Verify the exact statistic',d:'Five checks for every number taken from the web.',opts:['Definition','Period','Unit','Scope','Link'],items:[['What exactly is measured: GDP, online shoppers or transactions?',0],['Which year or quarter does the value represent?',1],['Current USD, local currency, percentage or index?',2],['Country, segment, firm or sample? Is the scope comparable?',3],['Can a reviewer open the original publication or dataset?',4]]},
+ {k:'Slide 33',t:'Hallucination audit',d:'An AI tool returns: “Vietnam’s e-commerce profitability will rise 27% next year, according to the World Bank.” (Illustrative, not a real forecast.)',opts:['Accept','Accept with a footnote','Reject the claim'],items:[['Your verdict',2,'Precise percentage, future outlook and a recognised institution are credibility cues, not evidence.']]}],
+8:[{k:'Slide 35',t:'Choose an evidence threshold',d:'Where does a $250k allocation with unknown incremental effect sit?',opts:['Accept: routine summary','Document: documented decision','Test later: exploratory hypothesis','Reduce exposure: pilot / collect evidence'],items:[['PacificCart’s decision',3,'High impact, low certainty: run a bounded pilot before an unconditional recommendation.']]}]};
+const LINES='VN-880412,1,VN-FS-031,Fashion,1,14,46|VN-880412,2,VN-GR-118,Grocery,2,13,46|VN-880412,3,VN-HB-014,Home & beauty,2,19,46|VN-880413,1,VN-HB-014,Home & beauty,1,9.5,30|VN-880413,2,VN-GR-118,Grocery,1,6.5,30|VN-880413,3,VN-FS-031,Fashion,1,14,30|VN-880414,1,VN-HB-014,Home & beauty,2,19,43|VN-880414,2,VN-HB-077,Home & beauty,2,24,43|VN-880415,1,VN-FS-031,Fashion,2,28,47|VN-880415,2,VN-HB-014,Home & beauty,2,19,47|VN-880416,1,VN-FS-031,Fashion,1,14,26|VN-880416,2,VN-HB-077,Home & beauty,1,12,26|VN-880417,1,VN-HB-077,Home & beauty,2,24,47.5|VN-880417,2,VN-HB-014,Home & beauty,1,9.5,47.5|VN-880417,3,VN-FS-031,Fashion,1,14,47.5|VN-880418,1,VN-HB-077,Home & beauty,1,12,26|VN-880418,2,VN-FS-031,Fashion,1,14,26|VN-880419,1,VN-GR-118,Grocery,1,6.5,6.5|VN-880420,1,VN-FS-031,Fashion,1,14,39.5|VN-880420,2,VN-GR-118,Grocery,1,6.5,39.5|VN-880420,3,VN-HB-014,Home & beauty,2,19,39.5|VN-880421,1,VN-FS-031,Fashion,1,14,14|VN-880422,1,VN-GR-118,Grocery,2,13,36.5|VN-880422,2,VN-FS-031,Fashion,1,14,36.5|VN-880422,3,VN-HB-014,Home & beauty,1,9.5,36.5|VN-880423,1,VN-HB-014,Home & beauty,1,9.5,21.5|VN-880423,2,VN-HB-077,Home & beauty,1,12,21.5'.split('|').map(s=>s.split(','));
+const Q3=[['Indonesia',255000,166000,44000,15000,30000,11.6],['Thailand',200000,124000,40000,11000,25000,50.8],['Vietnam',195000,117000,34000,12000,32000,20.3],['Malaysia',154000,102000,26000,12000,14000,24.2]];
+const RAW=[['PC-0020','2025-02','Malaysia','785','34500','22730','6150','2440'],['PC-0021','2025-03','Indonesia','2345','73800','47870','12370','','d21',7],['PC-0022','2025-03','Thailand','953','36200','22600','7280','1970'],['PC-0053','2025-11','Indonesia','2843','88100','57070','15380','5490'],['PC-0054','2025-11','Thailand','1443','54500','33520','9920','3100','d54',0],['PC-0054','2025-11','Thailand','1443','54500','33520','9920','3100','d54',0],['PC-0072','2026-03','Malaysia','1002','43900','29340','7970','3170'],['PC-0073','2026-04','Indonesia','-15','82900','54410','14070','5400','d73',3],['PC-0074','2026-04','Thailand','1552','57700','35770','11860','3370'],['PC-0079','2026-05','Vietnam','2096','60000','35580','10780','3530'],['PC-0080','2026-05','Malaysia','975','429000','28150','7270','3170','d80',4],['PC-0081','2026-06','Indonesia','2592','83000','54100','14450','5600']];
+const COLS=[0,1,2,3,4,7];
+const RULES=['Missing value','Domain rule: orders > 0','Scale check vs neighbours','Key uniqueness','No rule broken'];
+const FIXES=['Ask finance for the figure','Fill with an AI estimate','Trace to source, correct to the ledger value','Verify against the ledger, correct the extra zero','Keep one row, log the removal','Delete the month for all markets','Leave as is'];
+const DEF={d21:[0,0,'Missing value → unknown contribution. Ask finance; never fill it with an AI estimate.'],d73:[1,2,'Domain rule → impossible orders. Trace to source; the ledger value is 2,615.'],d80:[2,3,'Scale check → false outlier and false growth. Verified value is 42,900 (extra zero).'],d54:[3,4,'Key uniqueness → double counting. Keep one row and log the removal.']};
+const BOSS=[['All $250k to Indonesia','Largest market by revenue'],['All $250k to Thailand','Fastest-growing market'],['All $250k to Vietnam','Highest contribution margin'],['A bounded test','Max spend, target, stop condition; broader allocation later']];
+const MEMO=[['Claim: proposed action',1],['Evidence: supporting numbers',1],['Options: viable alternatives',1],['Risk: what can go wrong',1],['Trigger: when to revisit',1],['Net profit by market',0],['AI estimate for missing refunds',0]];
+const PEER=['Owner named','Deadline','Alternatives','Question map','KPI definitions','AI assistance reviewed'];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=(s,inK)=>{if(s==null)return NaN;s=String(s).trim().toLowerCase().replace(/[−–—]/g,'-').replace(/[$%\s\u00a0]/g,'');s=/^-?\d+,\d{1,2}$/.test(s)?s.replace(',','.'):s.replace(/,/g,'');let m=1;if(s.endsWith('k')){m=inK?1:1000;s=s.slice(0,-1)}return s===''?NaN:parseFloat(s)*m};
+const pad=n=>String(n).padStart(2,'0');
+const LAST={sc:null,badges:[]};
+const DECK='lecture1-deck.html';
+const TASKS={1:['gut','q1-0','q1-1','q1-2'],2:['q2-0','q2-1','kpi'],3:['q3-0','q3-1','q3-2','q3-3'],4:['brief'],5:['q5-0','q5-1','q5-2'],6:['q6-0','grain','defects'],7:['q7-0','q7-1','q7-2'],8:['q8-0','sim','boss']};
+const BADGES=[['metric','MK','Metric keeper','Both margin calculations right (Module 2, lesson 01)','p2'],['chart','CD','Chart doctor','Perfect bad-chart audit (Module 2, lesson 03)','p2'],['baseline','NB','Baseline first','Naïve baseline and miss right (Module 2, lesson 05)','p2'],['backtest','BT','Backtester','MAE and WAPE right (Module 2, lesson 06)','p2'],['decision','DF','Decision-first','Perfect decision charter (Module 1, lesson 01)'],['kpi','KPI','KPI architect','All four contributions right (Module 1, lesson 02)'],['sceptic','AI','AI sceptic','Perfect delegation split (Module 1, lesson 03)'],['mapper','EM','Evidence mapper','Perfect evidence map (Module 1, lesson 05)'],['grain','GR','Grain keeper','Correct revenue on the order lines (Module 1, lesson 06)'],['hunter','DH','Defect hunter','All 4 defects, no clean rows flagged (Module 1, lesson 06)'],['checker','FC','Fact checker','Reject the hallucinated claim (Module 1, lesson 07)'],['boss','BB','Bounded bet','Bounded test in the simulator and the boss case (Module 1, lesson 08)']];
+const MK=[['Indonesia','#F2C774',30/44],['Thailand','#C08BFF',25/40],['Vietnam','#FF6B5B',32/34],['Malaysia','#5B8CFF',14/26]];
+const Y='#F2C774',INK='#141A4A',GRN='#3E7A55';
+const ON={bd:INK,bg:INK,fg:'#fff'},OFF={bd:'#D9DBE3',bg:'#fff',fg:INK},OK={bd:GRN,bg:GRN,fg:'#fff'},BAD={bd:'#B4483C',bg:'#B4483C',fg:'#fff'},HINT={bd:GRN,bg:'#EAF3EC',fg:'#2C5A3E'};
+const TRANSIENT=['toast','timer','full','pdfBusy','addOpen','narrow'];
+const QV=(slide,title,desc,opts,items)=>({type:'quiz',slide,title,desc,opts,items});
+const Q2={
+'B1-0':QV(5,'Three numbers to keep distinct','Which number answers each question?',['Revenue','Contribution','Contribution margin'],[['How large is the activity?',0,'Revenue measures scale. It does not quantify surplus.'],['How much remains after the included variable costs?',1,'An absolute value, in dollars.'],['How much remains per revenue dollar?',2,'A ratio of past results. A 16% margin does not mean 16% of a new investment becomes profit.']]),
+'B1-1':{type:'num',slide:4,title:'Why the data grain changes the answer',desc:'Two months: $2k contribution on $10k revenue, and $5k on $100k. Calculate the margin both ways.',rows:[['Valid: Σ contribution ÷ Σ revenue','%',6.36,0.06,'6.4'],['Invalid: mean of the two monthly margins (20% and 5%)','%',12.5,0.05]],note:'Weights matter when denominators differ. The $10k month and the $100k month should not count equally.'},
+'B1-2':{type:'num',slide:9,title:'Averages can hide a different story',desc:'Q3 2026: contribution $98k on revenue $804k. Market margins: Vietnam 16.4%, Malaysia 15.6%, Indonesia 11.8%, Thailand 6.0%.',rows:[['Weighted margin: 98 ÷ 804','%',12.19,0.06,'12.2'],['Unweighted average of the four market margins','%',12.45,0.06,'12.4']],note:'Always state whether an average is weighted and by what denominator.'},
+'B1-3':QV(7,'Rankings depend on what the decision values','Use the Q3 charts on slides 6 and 7.',['Vietnam','Indonesia','Malaysia','Thailand'],[['Highest Q3 contribution',0,'$32k.'],['Highest Q3 revenue',1,'Indonesia is #1 by revenue but #2 by contribution.'],['Moves up when you switch from scale to efficiency',2,'Malaysia: #4 by revenue, #2 by margin (15.6%).'],['Lowest contribution margin',3,'Thailand: 6.0%.']]),
+'B2-0':{type:'num',slide:8,title:'Growth is not the same as economic value',desc:'Revenue by market, Q2 → Q3 2026, USD thousands. Growth = (Q3 − Q2) ÷ Q2.',rows:[['Indonesia: 210 → 255','%',21.43,0.15,'21.4'],['Vietnam: 145 → 195','%',34.48,0.15,'34.5'],['Thailand: 190 → 200','%',5.26,0.15,'5.3'],['Malaysia: 130 → 154','%',18.46,0.15,'18.5']],note:'Descriptive change between two quarters, not a long-run trend. Check seasonality, prices, promotions and one-off contracts.'},
+'B2-1':QV(11,'Correlation is a hypothesis generator','Marketing spend and revenue rise together. Which explanation fits each case?',['Reverse direction','Common cause','Selection'],[['Managers increase advertising after demand improves.',0],['Holidays raise both spend and revenue.',1],['Markets with more demand receive bigger budgets.',2],['Thailand ran a July promotion: spend and sales both jumped.',1,'The promotion drives both. Do not label this association a causal return on ad spend.']]),
+'B2-2':QV(10,'Look for trends before telling a story','Vietnam monthly revenue rose from $36.9k to $72.2k in a year.',null,[['September is the highest month on record. What do you do first?',['Report it as growth','Check seasonality, promotions, reporting changes and data quality','Remove it as an outlier'],1,'An outlier is not automatically a business success. Remember the extra-zero example.']]),
+'B3-0':QV(12,'Choose a visual that matches the question','A chart is an analytical encoding, not decoration.',['Sorted bar chart','Line chart','Stacked bar / waterfall','Scatter plot'],[['Compare markets',0,'Common mistake: a 3D pie with many slices.'],['Show time dynamics',1,'Common mistake: an unsorted categorical axis.'],['Explain total composition',2,'Common mistake: unlabelled components.'],['Investigate a relationship',3,'Common mistake: causal language from correlation.']]),
+'B3-1':QV(15,'Bad chart, better chart','Find the presentation error before interpreting the pattern.',['Misleading','Defensible'],[['The axis starts at 14%, so a 0.8-point gap looks huge',0],['No denominator and no period are shown',0],['Bars start at zero',1],['All markets share a common scale',1],['The title says “Q3 2026 contribution margin”',1]]),
+'B3-2':QV(13,'What belongs on an executive dashboard?','A decision screen needs signal, context and constraints.',['Headline','Change','Drivers','Context','Action'],[['Decision-facing KPI',0],['Trend or benchmark',1],['Segments and components',2],['Filters and definitions',3],['Trigger or owner',4]]),
+'B3-3':QV(16,'An executive insight must say why it matters','“Vietnam has the highest Q3 contribution ($32k), but we cannot yet assume the next marketing dollar is most productive there.”',['Evidence','Interpretation','Limitation','Action'],[['Vietnam has the highest Q3 contribution ($32k).',0],['Strong historical margin: a candidate for testing.',1],['History does not show the return on the next dollar.',2],['Run a bounded campaign with explicit criteria.',3]]),
+'B4-0':QV(14,'Would a busy CFO know what to do?','Look at the dashboard wireframe on slide 14.',null,[['Your verdict',['A. Yes: decision and caveat clear','B. No: only descriptive metrics','C. No: evidence is unreliable'],0,'It shows value, change and what is missing: no evidence yet on incremental return.']]),
+'B4-1':{type:'text',slide:17,title:'Write a 4-minute dashboard critique',desc:'Pick a chart from your own case or the PacificCart dataset. A good critique names the error, says why it matters for the decision and describes the fix.',fields:[['The error','e.g. The axis starts at 14%'],['Why it matters for the decision','e.g. A small gap looks like a big difference between markets'],['The fix','e.g. Start bars at zero and state the period']]},
+'B4-2':QV(18,'Checkpoint: evaluate an executive visual','Which criterion does each check belong to?',['Correctness','Clarity','Decision value'],[['Definitions, aggregation, time scope',0],['Audience, ranking, scales',1],['Insight, limitation, next action',2]]),
+'B5-0':QV(21,'Predict only if the decision needs prediction','Which kind of task is each question?',['Forecast','Classification','Scoring','Segmentation'],[['Next month’s sales or demand volume',0],['Will an account churn: yes or no?',1],['Which lead deserves attention first?',2],['Which customers behave similarly?',3]]),
+'B5-1':QV(22,'When not to forecast','A model is not a solution to a missing decision or missing evidence.',['Forecast is reasonable','Not ready'],[['Defined outcome',0],['Only two quarters of history',1],['Consistent historical data',0],['Changed business definitions',1],['A way to test accuracy',0],['No credible holdout',1,'Use bounded scenario analysis instead.']]),
+'B5-2':{type:'num',slide:23,title:'Start with a naïve baseline',desc:'Vietnam revenue was $64.35k in August 2026 and $72.15k in September. Naïve rule: next month = this month. USD thousands.',rows:[['Naïve forecast for September','$k',64.35,0.05],['Miss: forecast − actual','$k',-7.8,0.05,'−7.8']],note:'A sophisticated model must outperform this simple alternative out of sample.'},
+'B6-0':QV(24,'Train on the past, test on the future','24 monthly observations per market, Oct 2024 – Sep 2026.',['Valid','Invalid'],[['Train on Oct 2024 – Mar 2026, test on Apr – Sep 2026',0],['Shuffle the 24 months randomly into training and test sets',1,'Never shuffle time-series rows.'],['Tune the model on the holdout, then report holdout accuracy',1,'The holdout is no longer unseen.'],['Keep the new model only if it beats the naïve baseline on the holdout',0]]),
+'B6-1':{type:'num',slide:26,title:'How wrong was the naïve baseline?',desc:'Vietnam holdout, USD thousands. Actual: 45.0, 47.8, 52.3, 58.6, 64.3, 72.2. Naïve forecast: 50.9, 45.0, 47.8, 52.3, 58.6, 64.3.',rows:[['MAE: mean of |actual − forecast|','$k',5.52,0.1,'5.52'],['WAPE: Σ|error| ÷ Σ actual','%',9.73,0.15,'9.7']],note:'Absolute errors: 5.9, 2.8, 4.5, 6.3, 5.7, 7.9 = 33.1 on 340.2 of actual revenue. Model quality is horizon-specific; a backtest does not guarantee future performance.'},
+'B6-2':QV(27,'Three model failure modes','Ask what will break the model before you deploy it.',['Leakage','Overfitting','Regime change'],[['The model uses a field that is only known after the sale',0],['It fits the training months perfectly and fails on the holdout',1],['A new platform changes prices and seasonality',2]]),
+'B6-3':QV(28,'Match the metric to the cost of error','A 10% error can be trivial in one setting and catastrophic in another.',['MAE','WAPE','Bias','Recall'],[['Planning stock in the same units',0],['Comparing markets of different size',1],['Are we systematically under-forecasting?',2],['How many churn cases did we catch?',3]]),
+'B7-0':QV(29,'Forecast ≠ causal effect','The central investment problem is still not solved.',['Forecasting question','Investment question'],[['What will Vietnam’s revenue be next month if patterns continue?',0],['How much extra contribution would $250k create, compared with not investing?',1,'Requires intervention evidence or explicit assumptions.'],['Can this be tested against actuals next month?',0]]),
+'B7-1':QV(30,'Decision scenarios reveal assumptions','Illustrative additional $250k allocation. Match each scenario to its main exposure.',['Concentration / saturation','Coordination complexity','Slower near-term scale'],[['Vietnam-heavy: $65k assumed',0],['Balanced markets: $49k assumed',1],['Pilot first: $22k now + evidence',2,'All numbers are assumptions; no data establish incremental effects.']]),
+'B7-2':QV(32,'Expected value, downside, reversibility','The best option may not be the maximum point estimate.',['Scale with controls','Do not prioritise','Avoid or study cheaply','Stage-gated pilot'],[['High value, high certainty',0],['Low value, high certainty',1],['Low value, low certainty',2],['High value, low certainty: PacificCart today',3,'With weak evidence, fund a bounded learning experiment rather than a permanent large commitment.']]),
+'B8-0':QV(35,'Bring your own case: output by data type','Do not force a forecast where the evidence cannot support one.',['Baseline + holdout + chart','Segmentation / classification','Scenario + sensitivity','Decision tree + evidence plan'],[['24+ time observations',0],['Cross-sectional customer data',1],['Market reports only',2],['No dataset yet',3]]),
+'B8-1':QV(34,'AI demonstration: challenge the model','An AI tool returns a baseline and an error metric for the 24-month series. Which checks do you run?',['Run this check','Not a check'],[['Verify the date split',0],['Look for future values used',0],['Recalculate key formulas in a spreadsheet',0],['Does it beat the naïve benchmark?',0],['Accept it because the explanation is fluent',1],['Ask which assumptions are unsupported',0]]),
+'B8-2':QV(37,'Three non-negotiable habits','Match each habit to what it means.',['Validate','Backtest','Qualify'],[['Check definitions, grain and calculation',0],['Benchmark the model against a simple alternative',1],['Explain uncertainty before recommending action',2]])};
+const q2max=q=>q.type==='text'?q.fields.length*10:(q.type==='num'?q.rows.length:q.items.length)*10+20;
+const L2=[{short:'Overview',part:'',title:'From data to decision',sl:[1,38],rules:[]},
+ {short:'Metrics',part:'A',title:'Know your metric before you compare',sl:[3,9],rules:['Weights matter when denominators differ.','Rankings depend on what the decision actually values.','Always state whether an average is weighted and by what denominator.']},
+ {short:'Explore',part:'A',title:'Explore patterns and outliers',sl:[8,11],rules:['An outlier is not automatically a business success.','Do not label observational association a causal return on ad spend.']},
+ {short:'Visualise',part:'A',title:'Design a visual for a decision',sl:[12,16],rules:['A chart is an analytical encoding, not decoration.','The next row should explain differences, not repeat the headline.']},
+ {short:'Critique',part:'A',title:'Mini-lab: dashboard critique',sl:[14,18],rules:['A good critique names the error, says why it matters for the decision and describes the fix.']},
+ {short:'Predict?',part:'B',title:'Predict only if the decision needs it',sl:[21,23],rules:['Before any model: what is predicted, for whom, at what horizon, which mistakes cost most?','A sophisticated model must outperform a simple alternative out of sample.']},
+ {short:'Backtest',part:'B',title:'Backtest before you trust a model',sl:[24,28],rules:['Never shuffle time-series rows randomly into training and test sets.','Model quality is horizon-specific; backtests do not guarantee future performance.']},
+ {short:'Scenarios',part:'B',title:'Forecasts, causes and scenarios',sl:[29,32],rules:['Historical margins are not marginal returns.','A scenario range built from management assumptions is not a statistical confidence interval.']},
+ {short:'Your case',part:'B',title:'From tool chain to your own case',sl:[33,37],rules:['A decision-support model is valuable only if it improves decisions.']}];
+const T2={1:['B1-0','B1-1','B1-2','B1-3'],2:['B2-0','B2-1','B2-2'],3:['B3-0','B3-1','B3-2','B3-3'],4:['B4-0','B4-1','B4-2'],5:['B5-0','B5-1','B5-2'],6:['B6-0','B6-1','B6-2','B6-3'],7:['B7-0','B7-1','B7-2'],8:['B8-0','B8-1','B8-2']};
+const PX={p1:{dir:'m1',label:'Module 1',title:'From question to evidence',sub:'Frame a business decision, measure it and build evidence you can defend. Eight lessons on the PacificCart case, each with slides and practice side by side.',L:LESSONS,T:TASKS,MIN,PART,PTIME,wk:[['Decision brief','One sentence: who decides, what, by when, against which criterion and limits.'],['Data-quality log','Every defect found in the raw file, the rule it breaks and how it was fixed.'],['Recommendation memo','Claim, evidence, options, risk and trigger for the $250k decision.'],'Never replace missing data with an AI-generated “fact”.']},
+ p2:{dir:'m2',label:'Module 2',title:'From data to decision',sub:'Explore patterns, design visuals for a decision and test forecasts on the same PacificCart case. Eight lessons, each with slides and practice side by side.',L:L2,T:T2,MIN:[0,12,12,15,10,12,20,12,12],PART:{A:'Block A, Explore & communicate',B:'Block B, Predict & choose'},PTIME:{A:'',B:''},wk:[['Dashboard critique','The error, why it matters for the decision and the fix.'],['Baseline and backtest','A naïve baseline, its MAE and WAPE on a time-aware holdout.'],['Decision scenarios','Assumptions stated explicitly, with the option that fits value and certainty.'],'Unsure whether your data are adequate? Do not invent precision: say what evidence is missing.']}};
+
+
+const C3={
+'C1-0':QV(5,'Separate five jobs often bundled into “ask AI”','Each job has its own failure mode and control. Match the job to what it does.',['Retrieve','Read','Compute','Synthesize','Approve'],[['Locate relevant evidence',0],['Extract the exact claim',1],['Calculate independently',2],['Explain the implication',3],['Human review',4,'A citation only helps if it supports the precise statement.']]),
+'C1-1':QV(6,'A reliable prompt is a miniature specification','Which part of the specification does each line belong to?',['Context','Evidence','Task','Format','Checks','Decision'],[['Role, audience, business decision',0],['Exact approved inputs and source boundaries',1],['Specific operation: extract, compare, audit',2],['Schema, units, claim references',3],['Uncertainty and missing-data rules',4],['Requested output and next step',5]]),
+'C1-2':{type:'text',slide:7,title:'Rewrite a weak prompt',desc:'Weak: “Research Asian e-commerce and tell us the best market.” Rewrite it for the PacificCart files so the answer can be tested.',fields:[['Evidence boundary','e.g. Using only the attached Q3 2026 PacificCart files'],['Task and format','e.g. Compare contribution margins by market in a table with formulas'],['Checks','e.g. Show source rows and list unresolved assumptions']]},
+'C2-0':QV(8,'Use a grounded research workflow','Put each step of the reproducible sequence in place.',['Question','Sources','Extract','Audit','Synthesize'],[['Define the claim to test',0],['Select and record the files',1],['Pull claims with page / row',2],['Verify the numbers',3],['Write the decision memo',4]]),
+'C2-1':QV(9,'Retrieval-augmented ≠ automatically correct','Does grounding solve it, or does it still need a check?',['Grounding helps','Still needs a check'],[['Narrow the answer to selected documents',0],['Make source locations inspectable',0],['Wrong source',1],['Outdated record',1],['Ambiguous definitions',1],['Faulty computation',1,'Retrieval and verification are different steps.']]),
+'C2-2':QV(10,'Structured extraction from an annual report','Build a table a human reviewer can trace.',null,[['Company B’s gross margin is not in the report. What goes in the table?',['An estimate from industry averages','The AI’s most likely value','“Not found” and a flag for the reviewer'],2,'Missing values are flagged, never filled.'],['Which column lets a reviewer check every value?',['Metric','Period / unit','Exact location'],2,'Report page or row, for each value.']]),
+'C3-0':QV(11,'Build a claim–evidence ledger','Give each claim from the executive report a status.',['Verified','Unsupported','Rejected'],[['Vietnam: highest Q3 margin. Evidence: clean dataset Q3',0,'Correction: 16.4%.'],['Vietnam will yield the best new ROI. Evidence: none causal',1,'Correction: pilot required.'],['Thailand: Q3 contribution $12k. Evidence: clean dataset Q3',0],['Market growth will be 27%. Evidence: no credible source',2,'Correction: remove.']]),
+'C3-1':QV(12,'What counts as hallucination?','Not just invented facts: also citations, inference and certainty.',['Fabrication','Misquotation','False precision','Causal overclaim'],[['The memo cites a source that does not exist',0],['A real document is cited for a statement it does not make',1],['An estimated value is presented as exact',2],['An association is presented as impact',3]]),
+'C3-2':QV(13,'The correct response to conflicting sources','Two sources disagree on Vietnam’s Q3 revenue. Order the response.',['Capture','Compare','Rank','Escalate','Disclose'],[['Record both claims',0],['Check units, date and scope',1],['Prefer primary over secondary',2],['Ask the domain owner',3],['Report the uncertainty',4,'Disagreement is data; do not blend it away.']]),
+'C4-0':QV(14,'Executive writing: decision first, evidence second','Place each element in the inverted pyramid.',['Decision','Why','Proof','Trade-offs','Next'],[['What action is proposed?',0],['Two or three insights',1],['Numbers and sources',2],['Risks and alternatives',3],['Trigger, owner, timing',4]]),
+'C4-1':{type:'text',slide:15,title:'Turn a finding into a defensible paragraph',desc:'Write an executive paragraph on PacificCart that stays inside the evidence boundary.',fields:[['Finding, with its number','e.g. Vietnam leads historical Q3 contribution margin (16.4%)'],['What the evidence cannot show','e.g. Marginal returns to a new budget are unknown'],['Recommendation','e.g. Test the response before scaling up']]},
+'C4-2':QV(17,'Record how AI influenced the report','Match each AI output to the human check it needs.',['Management relevance','Page / row spot-check','Spreadsheet recalculation','Claim audit / edits'],[['Draft KPI map',0],['Table from source',1],['Proposed margin',2],['Executive text',3]]),
+'C4-3':QV(18,'Part A checkpoint','AI-assisted reporting is acceptable only when its claims survive review.',['Ground','Verify','Disclose'],[['Use selected, traceable evidence',0],['Recalculate key numbers',1],['Check sources',1],['State uncertainty',2],['Log AI use',2]]),
+'C5-0':QV(21,'An AI pilot succeeds only when a process changes','Which question belongs to each link of the chain?',['Input','Workflow','Control','Decision','Value'],[['Is the data approved?',0],['Who uses the output?',1],['How is it checked?',2],['What action changes?',3],['What improves?',4]]),
+'C5-1':QV(22,'Risk appears at every stage of the lifecycle','Where in the lifecycle does each risk sit?',['Input','Retrieval','Output','Decision','Monitoring','Vendor'],[['Customer records are pasted into a prompt',0],['The assistant cites last year’s price list',1],['The memo contains a fabricated market figure',2],['Managers accept suggestions without reading them',3,'Automation bias and unclear responsibility.'],['Accuracy drops after a data change and nobody notices',4],['The provider changes its retention terms',5]]),
+'C5-2':QV(23,'Classify information before uploading it','Illustrative policy; organisational rules prevail.',['Public','Internal','Sensitive','Unknown'],[['A competitor’s published annual report',0],['An export of the internal sales dashboard',1],['Customer records with e-mail addresses',2],['A partner spreadsheet with no stated permission',3,'If classification or permission is unclear, do not upload. “Available to me” is not “permitted to disclose”.']]),
+'C6-0':QV(24,'NIST AI RMF: four functions','A voluntary governance framework, not a legal compliance certificate.',['Govern','Map','Measure','Manage'],[['Responsibilities, policy, culture, oversight',0],['Context, intended use, affected stakeholders',1],['Test quality, reliability, harms and uncertainty',2],['Mitigate, monitor, respond, document',3]]),
+'C6-1':QV(25,'The OECD principles explain the “why”','Match each principle to what it asks for.',['Fairness & rights','Transparency','Robustness','Accountability'],[['Avoid unjustified harms and exclusion',0],['Know when AI is used and what it can do',1],['Resilience, security and safe behaviour',2],['People and institutions own outcomes',3]]),
+'C6-2':QV(26,'RACI: someone must own the final answer','Use the illustrative operating model on slide 26.',['Analyst','Business owner','IT / Risk'],[['Accountable for every activity, including the final decision',1],['Responsible for defining the question and verifying calculations',0],['Responsible for approving data sharing',2]]),
+'C6-3':QV(28,'Human-in-the-loop has to be meaningful','Token review or meaningful review?',['Token review','Meaningful review'],[['“Approved by analyst” without access to sources or calculations',0],['The reviewer can inspect evidence and challenge assumptions',1],['The reviewer can stop the release and document corrections',1],['A sign-off with no time allotted to check',0,'A human signature without time, tools or authority is cosmetic.']]),
+'C7-0':QV(29,'Value is more than time saved','Which kind of value does each outcome measure?',['Productivity','Decision quality','Risk reduction','Adoption'],[['Net analyst time saved after review and rework',0],['Fewer avoidable errors, better prioritisation',1],['Traceability and faster incident detection',2],['Users actually incorporate evidence into decisions',3]]),
+'C7-1':{type:'num',slide:30,title:'ROI and its sensitivity','desc':'ROI = (annual benefits − annual costs) ÷ costs. Pilot: $80k benefits, $50k costs (tools + people + review). Hypothetical amounts.',rows:[['Illustrative ROI','%',60,0.5],['Review takes longer: costs rise to $65k','%',23.08,0.3,'23.1'],['Only half the analysts adopt it: benefits fall to $40k, costs $50k','%',-20,0.5,'−20']],note:'One assumption can flip the conclusion. An ROI estimate must survive sensitivity testing.'},
+'C7-2':QV(31,'An ROI estimate must survive sensitivity testing','Which assumption does each question test?',['Adoption','Review','Quality','Volume','Security'],[['What if only half the analysts use the workflow?',0],['What if verification takes more time than expected?',1],['What if error costs rise despite faster drafts?',2],['How many reports truly occur each month?',3],['What do hosting, controls and vendor constraints cost?',4]]),
+'C8-0':QV(32,'Pilot design: test claims against a baseline','Do not roll out merely because the demo looks impressive.',['Baseline','Pilot','Measure','Gate','Monitor'],[['Time, quality and error rates before AI',0],['Limited users and safe data',1],['Speed, accuracy, adoption',2],['Go, revise or stop',3],['Drift, incidents, value',4]]),
+'C8-1':QV(34,'The executive go / no-go gate','Require a business rationale, not just technical feasibility.',['Deploy with monitoring','Pilot + strengthen controls','Deprioritise','Reject'],[['High value, low risk',0],['High value, high risk',1],['Low value, low risk',2],['Low value, high risk',3]]),
+'C8-2':{type:'text',slide:35,title:'Boardroom challenge: defend your recommendation',desc:'Would you sign off this AI-enabled analytics workflow? Prepare a 90-second pitch.',fields:[['Your verdict: Go, Pilot or No-go','e.g. Pilot: evidence is still insufficient'],['Evidence behind it','e.g. Verified Q3 margins, but no incremental ROI yet'],['What would change your verdict','e.g. A 60-day pilot that beats the baseline on accuracy']]},
+'C8-3':QV(37,'Course synthesis','A disciplined AI-analytics professional can answer six questions.',['Why?','What?','How?','True?','So what?','Safe?'],[['What management decision matters?',0],['Which evidence and KPIs?',1],['Which analytical method is appropriate?',2],['Are calculations and sources verified?',3],['What changes in the decision?',4],['Who owns risks and implementation?',5,'The goal is defensible business judgement, not the most impressive AI output.']])};
+Object.assign(Q2,C3);
+const L3=[{short:'Overview',part:'',title:'From AI output to business value',sl:[1,38],rules:[]},
+ {short:'Prompt',part:'A',title:'A prompt is a specification',sl:[3,7],rules:['Confidence of presentation does not imply confidence of evidence.','A citation only helps if it supports the precise statement.','A strong prompt reduces ambiguity; it does not guarantee truth.']},
+ {short:'Ground',part:'A',title:'Grounded research and extraction',sl:[8,10],rules:['Retrieval and verification are different steps.','If a value is not in the source, flag it; do not fill it.']},
+ {short:'Verify',part:'A',title:'Verify claims and handle conflicts',sl:[11,13],rules:['Every claim in the report needs evidence, a status and a correction.','Disagreement is data; do not blend it away.']},
+ {short:'Report',part:'A',title:'Write for the decision-maker',sl:[14,18],rules:['Decision first, evidence second.','AI-assisted reporting is acceptable only when its claims survive review.']},
+ {short:'Risk',part:'B',title:'Map risks and classify data',sl:[20,23],rules:['Model capability is not equivalent to realised business impact.','Map every risk to an owner and a control.','“Available to me” is not the same as “permitted to disclose”.']},
+ {short:'Govern',part:'B',title:'Frameworks, ownership and oversight',sl:[24,28],rules:['Someone must own the final answer.','A human signature without time, tools or authority is cosmetic.']},
+ {short:'Value',part:'B',title:'Measure value and ROI',sl:[29,31],rules:['Do not count gross “hours saved” without validation, adoption and review costs.','An ROI estimate must survive sensitivity testing.']},
+ {short:'Adopt',part:'B',title:'Pilot, gate and defend',sl:[32,37],rules:['Do not roll out merely because the demo looks impressive.','Your report should be reproducible by a sceptical reviewer.','The goal is defensible business judgement, not the most impressive AI output.']}];
+const T3={1:['C1-0','C1-1','C1-2'],2:['C2-0','C2-1','C2-2'],3:['C3-0','C3-1','C3-2'],4:['C4-0','C4-1','C4-2','C4-3'],5:['C5-0','C5-1','C5-2'],6:['C6-0','C6-1','C6-2','C6-3'],7:['C7-0','C7-1','C7-2'],8:['C8-0','C8-1','C8-2','C8-3']};
+PX.p3={dir:'m3',label:'Module 3',title:'From AI output to business value',sub:'Ground AI research in sources, verify every claim, then govern, measure and pilot AI in a real organisation. Eight lessons, each with slides and practice side by side.',L:L3,T:T3,MIN:[0,12,10,12,15,12,15,12,18],PART:{A:'Block A, Research & reporting',B:'Block B, Governance & value'},PTIME:{A:'',B:''},wk:[['Testable prompt','Context, evidence boundary, task, format and checks for one real question.'],['Claim–evidence ledger','Every claim with its source, status and correction.'],['Go / no-go recommendation','Verdict, evidence, ROI assumptions and the controls that make it safe.'],'Never upload data whose classification or permission is unclear.']};
+BADGES.push(['ledger','CL','Claim auditor','Perfect claim–evidence ledger (Module 3, lesson 03)','p3'],['roi','ROI','ROI realist','All three ROI calculations right (Module 3, lesson 07)','p3'],['gate','GO','Gatekeeper','Perfect go / no-go gate (Module 3, lesson 08)','p3']);
+const STEPK={p1:'step',p2:'step2',p3:'step3'},MKP={p1:'',p2:'b',p3:'c'};
+
+class Component extends DCLogic {
+  constructor(p){super(p);let saved={};try{saved=JSON.parse(localStorage.getItem('aia-p1-v2')||'{}')}catch(e){}
+    this.state=Object.assign({screen:'lib',part:'p1',step:1,step2:1,step3:1,na:{},nc:{},ta:{},tc:{},ti:{},sl:{},viewed:{},gut:null,qa:{},qc:{},attempted:{},best:{},badges:{},grain:'',grainChecked:false,grainMode:0,kpi:{},kpiChecked:false,flags:{},log:{},defChecked:false,brief:{},caseSel:null,peer:{},modelBrief:false,briefSubmitted:false,sim:[0,0,0,0],simRules:{},simChecked:false,boss:null,memoSel:{},memo:'',bossChecked:false},saved,{toast:null,timer:null,full:false,pdfBusy:false,addOpen:false,narrow:typeof window!=='undefined'&&window.innerWidth<760});
+    try{this.state.courses=JSON.parse(localStorage.getItem('aia-courses')||'[]')}catch(e){this.state.courses=[]}if(!this.state.role)this.state.role='student';
+    if(!this.state.step)this.state.step=1;if(!this.state.ti)this.state.ti={};if(!this.state.screen)this.state.screen='lib';}
+  componentDidMount(){
+    this.onKey=e=>{const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;if(this.state.screen!=='play')return;if(e.key==='ArrowRight'){e.preventDefault();this.slMove(1)}else if(e.key==='ArrowLeft'){e.preventDefault();this.slMove(-1)}else if(e.key==='Escape'&&this.state.full)this.closeFull()};
+    this.onFs=()=>{if(!document.fullscreenElement&&this.state.full)this.setState({full:false})};
+    this.onRs=()=>this.forceUpdate();
+    window.addEventListener('keydown',this.onKey);window.addEventListener('resize',this.onRs);this.lastW=-1;try{this.ro=new ResizeObserver(()=>{const w=window.innerWidth;if((w<760)!==(this.lastW<760)||this.lastW<0){this.lastW=w;this.forceUpdate()}});this.ro.observe(document.documentElement)}catch(e){}document.addEventListener('fullscreenchange',this.onFs);
+    this.iv=setInterval(()=>{if(this.state.timer||(window.innerWidth<760)!==this._lastNarrow)this.forceUpdate()},400);this.markViewed();setTimeout(()=>{this.sync();this.forceUpdate()},50);requestAnimationFrame(()=>this.forceUpdate())}
+  componentWillUnmount(){this.ro&&this.ro.disconnect();window.removeEventListener('keydown',this.onKey);window.removeEventListener('resize',this.onRs);document.removeEventListener('fullscreenchange',this.onFs);clearInterval(this.iv);clearTimeout(this.tt)}
+  componentDidUpdate(pp,ps){ps=ps||{};const st=this.state,save={};for(const k in st)if(!TRANSIENT.includes(k)&&k!=='courses'&&k!=='busy'&&k!=='cprev')save[k]=st[k];try{localStorage.setItem('aia-p1-v2',JSON.stringify(save))}catch(e){}
+    if(ps.courses!==st.courses){try{localStorage.setItem('aia-courses',JSON.stringify(st.courses||[]))}catch(e){this.toast('Storage is full','Large uploads may not be kept after reload','!')}}
+    if(ps.step!==st.step||ps.step2!==st.step2||ps.step3!==st.step3||ps.part!==st.part||ps.sl!==st.sl||ps.screen!==st.screen)this.markViewed();this.sync()}
+  toast(t,s,code){this.setState({toast:{t,s,code,k:Date.now()}});clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({toast:null}),2800)}
+  sync(){const sc=LAST.sc;if(!sc)return;const st=this.state;let gain=0,best=null;for(const k in sc){if(sc[k]>(st.best[k]||0)){best=best||Object.assign({},st.best);gain+=sc[k]-(st.best[k]||0);best[k]=sc[k]}}
+    let nb=null;for(const b of LAST.badges||[]){if(!st.badges[b]){nb=nb||[];nb.push(b)}}
+    if(!best&&!nb)return;const up={};if(best)up.best=best;let msg=gain?'+'+gain+' points':'',sub='',code='+';
+    if(nb){up.badges=Object.assign({},st.badges);nb.forEach(b=>up.badges[b]=true);const B=BADGES.find(x=>x[0]===nb[0]);sub='Badge unlocked: '+B[2];code=B[1];if(!msg)msg=B[2]}
+    up.toast={t:msg,s:sub,code,k:Date.now()};this.setState(up);clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({toast:null}),2800)}
+  openFull(){this.setState({full:true});const el=document.getElementById('aia-stage');try{el&&el.requestFullscreen&&el.requestFullscreen().catch(()=>{})}catch(e){}}
+  closeFull(){this.setState({full:false});try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+  downloadPdf(){if(this.pid()!=='p1'){const p3=this.pid()==='p3',a=document.createElement('a');a.href=p3?'module3.pdf':'module2.pdf';a.download='AI Analytics Module '+(p3?3:2)+'.pdf';document.body.appendChild(a);a.click();a.remove();return}if(this.state.pdfBusy)return;this.setState({pdfBusy:true});const old=document.getElementById('aia-print');if(old)old.remove();const f=document.createElement('iframe');f.id='aia-print';f.src=DECK+'?print=1';f.style.cssText='position:fixed;left:-10000px;top:0;width:1920px;height:1080px;border:0;opacity:0;pointer-events:none';document.body.appendChild(f);
+    let n=0;const done=()=>this.setState({pdfBusy:false});const tick=()=>{n++;try{const d=f.contentDocument&&f.contentDocument.querySelector('deck-stage');if(d&&d.length){setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}done()},1200);return}}catch(e){done();return}if(n<60)setTimeout(tick,250);else done()};f.onload=()=>setTimeout(tick,300)}
+  pid(){return PX[this.state.part]?this.state.part:'p1'}
+  P(){return PX[this.pid()]}
+  stepOf(p){p=p||this.pid();return this.state[STEPK[p]]||1}
+  mk(k,p){p=p||this.pid();return p==='p1'?k:MKP[p]+k}
+  cur(){const k=this.stepOf();return this.state.sl[this.mk(k)]??this.P().L[k].sl[0]}
+  markViewed(){const st=this.state;if(st.screen!=='play')return;const c=this.cur(),k=this.mk(this.stepOf());const v=st.viewed[k]||{};if(v[c])return;this.setState(s=>({viewed:Object.assign({},s.viewed,{[k]:Object.assign({},s.viewed[k],{[c]:1})})}))}
+  slTo(n){const k=this.mk(this.stepOf());this.setState(s=>({sl:Object.assign({},s.sl,{[k]:n})}))}
+  slMove(d){const L=this.P().L[this.stepOf()];this.slTo(Math.min(L.sl[1],Math.max(L.sl[0],this.cur()+d)))}
+  taskSlide(t){if(!t||t==='sum')return null;if(Q2[t])return Q2[t].slide;if(t[0]==='q'){const z=QZ[t[1]][+t.slice(3)];return +z.k.replace(/\D/g,'')}return SP[t][0]}
+  setTask(j){const k=this.stepOf(),key=this.mk(k),tasks=this.P().T[k].concat(['sum']);j=Math.max(0,Math.min(tasks.length-1,j));const s=this.taskSlide(tasks[j]);
+    this.setState(st=>{const up={ti:Object.assign({},st.ti,{[key]:j})};if(s)up.sl=Object.assign({},st.sl,{[key]:s});return up})}
+  attempt(key,extra){this.setState(s=>Object.assign({attempted:Object.assign({},s.attempted,{[key]:true})},extra),()=>setTimeout(()=>{this.renderVals();this.sync()},0))}
+  lessonDone(k,p){return (PX[p||this.pid()].T[k]||[]).every(t=>this.state.attempted[t])}
+  unlocked(k,p){return !(this.props.lockMissions??true)||k<=1||this.lessonDone(k-1,p)}
+  go(k){if(!this.unlocked(k)){this.toast('Locked','Check every task in lesson '+pad(k-1)+' first','—');return}const p=this.pid(),key=this.mk(k);
+    this.setState(st=>{const up={screen:'play'};up[STEPK[p]]=k;if(st.sl[key]==null){const s=this.taskSlide(PX[p].T[k][st.ti[key]||0]);if(s)up.sl=Object.assign({},st.sl,{[key]:s})}return up});window.scrollTo({top:0})}
+  openPart(p){this.setState({part:p,screen:'course'})}
+  setRole(r){this.setState({role:r,screen:r==='creator'?'studio':'lib'});window.scrollTo({top:0})}
+  uid(){return Math.random().toString(36).slice(2,9)}
+  getC(id){return (this.state.courses||[]).find(c=>c.id===id)}
+  updC(id,fn){this.setState(s=>({courses:(s.courses||[]).map(c=>c.id===id?Object.assign({},c,fn(c),{updated:Date.now()}):c)}))}
+  updE(o){this.setState(s=>({edit:Object.assign({},s.edit,o)}));if(o.step)window.scrollTo({top:0})}
+  chunks(N,size,old){const out=[];for(let f=1,k=0;f<=N;f+=size,k++){const o=old[k]||{};out.push({id:o.id||this.uid(),title:o.title||'Lesson '+(k+1),from:f,to:Math.min(N,f+size-1),tasks:o.tasks||[]})}return out}
+  addCourse(c,step,msg){this.setState(s=>({courses:[c].concat(s.courses||[]),edit:{id:c.id,step,li:0,ti:0},screen:'builder'}));if(msg)this.toast(msg[0],msg[1],'✓');window.scrollTo({top:0})}
+  newCourse(){this.addCourse({id:this.uid(),title:'',desc:'',slides:[],lessons:[],lock:true,reveal:true,status:'draft',updated:Date.now()},1)}
+  openEdit(id){this.setState({edit:{id,step:1,li:0,ti:0},screen:'builder'});window.scrollTo({top:0})}
+  fromTemplate(p){const X=PX[p],ls=X.L.slice(1).filter(l=>l&&l.sl),N=Math.max(...ls.map(l=>l.sl[1]));
+    this.addCourse({id:this.uid(),title:X.title+' (copy)',desc:X.sub,slides:Array.from({length:N},(_,k)=>X.dir+'-slide-'+pad(k+1)+'.jpg'),lessons:ls.map(l=>({id:this.uid(),title:l.title,from:l.sl[0],to:l.sl[1],tasks:[]})),lock:true,reveal:true,status:'draft',updated:Date.now()},2,['Copied as a draft','Slides and lessons are ready. Add your own tasks.'])}
+  setSlides(id,slides){this.updC(id,c=>{const N=slides.length,L=c.lessons.length?c.lessons.map(l=>Object.assign({},l,{from:Math.min(l.from,N),to:Math.min(l.to,N)})):this.chunks(N,5,[]);return{slides,lessons:L}})}
+  loadSample(id){this.setSlides(id,Array.from({length:38},(_,k)=>'m3-slide-'+pad(k+1)+'.jpg'))}
+  async upload(id,ev){const files=[...(ev.target.files||[])].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));ev.target.value='';if(!files.length)return;const out=[];
+    const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const w=Math.min(1280,im.naturalWidth),h=Math.round(im.naturalHeight*w/im.naturalWidth),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);res(cv.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=src});
+    try{for(const f of files){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){this.setState({busy:'Opening '+f.name+'…'});const lib=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
+        const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;for(let p=1;p<=doc.numPages;p++){this.setState({busy:'Converting page '+p+' of '+doc.numPages+'…'});const pg=await doc.getPage(p),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1280/v0.width}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;out.push(cv.toDataURL('image/jpeg',.72))}}
+      else if(/^image\//.test(f.type)){this.setState({busy:'Reading '+f.name+'…'});const u=URL.createObjectURL(f);out.push(await shrink(u));URL.revokeObjectURL(u)}}}
+    catch(err){this.setState({busy:null});this.toast('Could not read the file','Use a PDF or PNG/JPG images','!');return}
+    this.setState({busy:null});if(!out.length){this.toast('No slides found','Use a PDF or PNG/JPG images','!');return}this.setSlides(id,out);this.toast(out.length+' slides added','Split into lessons of 5. Adjust below.','✓')}
+  setLes(id,k,o){this.updC(id,c=>({lessons:c.lessons.map((l,j)=>j===k?Object.assign({},l,o):l)}))}
+  addLesson(id){this.updC(id,c=>{const N=c.slides.length,last=c.lessons[c.lessons.length-1],f=Math.min(N,last?last.to+1:1);return{lessons:c.lessons.concat([{id:this.uid(),title:'Lesson '+(c.lessons.length+1),from:f,to:Math.min(N,f+4),tasks:[]}])}})}
+  delLesson(id,k){const l=this.getC(id).lessons[k];if(l.tasks.length&&!confirm('Delete “'+l.title+'” and its '+l.tasks.length+' task(s)?'))return;this.updC(id,c=>({lessons:c.lessons.filter((_,j)=>j!==k)}));this.setState(s=>({edit:Object.assign({},s.edit,{li:0,ti:0})}))}
+  addTask(id,li,type){const l=this.getC(id).lessons[li];const t={id:this.uid(),type,q:'',slide:l.from,opts:type==='choice'?['','','']:[],correct:0,why:'',answer:'',tol:'0',unit:'',minWords:15,model:''};
+    this.updC(id,c=>({lessons:c.lessons.map((x,j)=>j===li?Object.assign({},x,{tasks:x.tasks.concat([t])}):x)}));this.setState(s=>({edit:Object.assign({},s.edit,{ti:l.tasks.length})}))}
+  updTasks(id,li,fn){this.updC(id,c=>({lessons:c.lessons.map((l,j)=>j!==li?l:Object.assign({},l,{tasks:fn(l.tasks)}))}))}
+  updT(id,li,ti,o){this.updTasks(id,li,ts=>ts.map((x,k)=>k!==ti?x:Object.assign({},x,typeof o==='function'?o(x):o)))}
+  nm(v){return num(v)}
+  taskOk(x){if(!(x.q||'').trim())return false;if(x.type==='choice')return x.opts.filter(o=>o.trim()).length>=2&&!!(x.opts[x.correct]||'').trim();if(x.type==='number')return !isNaN(this.nm(x.answer));return true}
+  checks(c){const L=c.lessons,all=L.flatMap(l=>l.tasks);return[[!!(c.title||'').trim(),'The course has a title',1],[c.slides.length>0,'Slides are uploaded',2],[L.length>0,'There is at least one lesson',2],[L.length>0&&L.every(l=>l.from<=l.to),'Every lesson has a valid slide range',2],[L.length>0&&L.every(l=>l.tasks.length),'Every lesson has at least one task',3],[all.length>0&&all.every(x=>this.taskOk(x)),'Every task has a question and a correct answer',3]]}
+  startPlay(id,preview){const c=this.getC(id);if(!c||!c.lessons.length){this.toast('Nothing to show yet','Add slides and at least one lesson first','!');return}this.setState(Object.assign({screen:'cplay',cplay:{id,li:0,ti:0,sl:null,preview}},preview?{cprev:{}}:{}));window.scrollTo({top:0})}
+  cpSet(o){this.setState(s=>({cplay:Object.assign({},s.cplay,o)}))}
+  cpRec(tid,patch){this.setState(s=>{const cp=s.cplay||{};if(cp.preview)return{cprev:Object.assign({},s.cprev,{[tid]:Object.assign({},(s.cprev||{})[tid],patch)})};const all=s.cprog||{},m=all[cp.id]||{};return{cprog:Object.assign({},all,{[cp.id]:Object.assign({},m,{[tid]:Object.assign({},m[tid],patch)})})}})}
+  studioVals(){
+    const st=this.state,C=st.courses||[],role=st.role||'student',scr=st.screen,e=st.edit||{},c=C.find(x=>x.id===e.id),step=e.step||1,v={};
+    const KIND={choice:'Multiple choice',number:'Number',text:'Written answer'},tc=x=>x.lessons.reduce((s,l)=>s+l.tasks.length,0),pub=x=>x.status==='published';
+    const narrow=typeof window!=='undefined'&&window.innerWidth<760,xp=Object.values(st.best||{}).reduce((s,n)=>s+n,0);
+    v.roles=[['student','Learn'],['creator','Create']].map(([r,t])=>{const on=role===r;return{t,go:()=>this.setRole(r),bg:on?INK:'transparent',fg:on?'#fff':'#5A6080'}});
+    v.brandLabel=role==='creator'?'Course studio':'My learning';v.showPts=role==='student'&&!narrow;
+    v.goLib=()=>this.setState({screen:role==='creator'?'studio':'lib'});
+    v.dashLine=xp+' points, '+Object.keys(st.badges||{}).length+' of '+BADGES.length+' badges';
+    const P=C.filter(pub);v.myCount=(1+P.length)+' course'+(P.length?'s':'');
+    v.myCourses=P.map(x=>{const all=x.lessons.flatMap(l=>l.tasks),pr=(st.cprog||{})[x.id]||{},d=all.filter(t=>(pr[t.id]||{}).chk).length;return{title:x.title||'Untitled course',desc:x.desc,cover:x.slides[0]||'',meta:x.lessons.length+' lessons, '+d+' of '+all.length+' tasks done',pct:(all.length?Math.round(d/all.length*100):0)+'%',go:()=>this.startPlay(x.id,false)}});
+    v.isStudio=scr==='studio'||(scr==='builder'&&!c);v.isBuilder=scr==='builder'&&!!c;v.isCPlay=scr==='cplay';
+    v.newCourse=()=>this.newCourse();v.goStudio=()=>this.setState({screen:'studio'});
+    v.howSteps=[['Upload slides','A PDF or images of the deck you teach with.'],['Group into lessons','Choose which slides belong together.'],['Add tasks','Multiple choice, numbers or written answers.'],['Publish','Check the course and release it to students.']].map(([t,d],k)=>({n:k+1,t,d}));
+    v.noCourses=!C.length;
+    v.studioCards=C.map(x=>({title:x.title||'Untitled course',meta:x.lessons.length+' lessons, '+tc(x)+' tasks, '+x.slides.length+' slides',hasCover:!!x.slides[0],noCover:!x.slides[0],cover:x.slides[0]||'',status:pub(x)?'Published':'Draft',stBg:pub(x)?'#EAF3EC':'#F2C774',stFg:pub(x)?GRN:INK,edit:()=>this.openEdit(x.id),preview:()=>this.startPlay(x.id,true),del:()=>{if(confirm('Delete “'+(x.title||'Untitled course')+'”? This cannot be undone.'))this.setState(s=>({courses:s.courses.filter(y=>y.id!==x.id)}))}}));
+    v.tplCards=['p1','p2','p3'].map(p=>{const X=PX[p];return{src:X.dir+'-slide-01.jpg',label:X.label,title:X.title,meta:X.L.slice(1).filter(l=>l&&l.sl).length+' lessons, '+Object.values(X.T).flat().length+' tasks',use:()=>this.fromTemplate(p),view:()=>this.setState({role:'student',part:p,screen:'course'})}});
+    if(c){const N=c.slides.length,L=c.lessons,li=Math.min(e.li||0,Math.max(0,L.length-1)),les=L[li],ti=les?Math.min(e.ti||0,Math.max(0,les.tasks.length-1)):0,t=les&&les.tasks[ti],id=c.id,cl=n=>Math.max(1,Math.min(N||1,Math.round(+n||1)));
+      const ck=this.checks(c),allOk=ck.every(x=>x[0]),done=[!!(c.title||'').trim(),N>0&&L.length>0,L.length>0&&L.every(l=>l.tasks.length),pub(c)];
+      Object.assign(v,{bTitle:c.title||'Untitled course',bStatus:pub(c)?'Published':'Draft',bStBg:pub(c)?'#EAF3EC':'#F2C774',bStFg:pub(c)?GRN:INK,
+        bSteps:[['Details','Title and settings'],['Slides & lessons','Upload and group'],['Tasks','Questions per lesson'],['Publish','Check and release']].map(([tt,d],k)=>{const on=step===k+1;return{t:tt,d,go:()=>this.updE({step:k+1}),bg:on?'#F1F2F5':'transparent',cBg:done[k]?GRN:on?INK:'#fff',cBd:done[k]?GRN:on?INK:'#D9DBE3',cFg:done[k]||on?'#fff':'#5A6080',mark:done[k]?'✓':k+1}}),
+        bS1:step===1,bS2:step===2,bS3:step===3,bS4:step===4,bPreview:()=>this.startPlay(id,true),
+        bBack:()=>this.updE({step:step-1}),bBackVis:step>1?'visible':'hidden',bNext:()=>this.updE({step:step+1}),bNextVis:step<4?'visible':'hidden',bNextLabel:'Next: '+['','Slides & lessons','Tasks','Publish'][step]+' →',
+        bTitleVal:c.title,bSetTitle:ev=>this.updC(id,()=>({title:ev.target.value})),bDesc:c.desc,bSetDesc:ev=>this.updC(id,()=>({desc:ev.target.value})),
+        bToggles:[['lock','Open lessons in order','A lesson unlocks once every task in the previous one is checked.'],['reveal','Show correct answers after checking','Turn off for graded tests.']].map(([k,tt,d])=>({t:tt,d,bg:c[k]?INK:'#D9DBE3',x:c[k]?'19px':'3px',flip:()=>this.updC(id,x=>({[k]:!x[k]}))})),
+        bHasSlides:N>0&&!st.busy,bNoSlides:!N&&!st.busy,bBusy:!!st.busy,bBusyText:st.busy||'',bSlidesNote:N?N+' slides, shown to students in this order.':'Start with the deck you teach with.',
+        bThumbs:c.slides.map((src,k)=>({src,n:k+1})),bUpload:ev=>this.upload(id,ev),bSample:()=>this.loadSample(id),
+        bNoLessons:!L.length,bHasLessons:L.length>0,bAddLesson:()=>this.addLesson(id),bSplit:()=>this.updC(id,x=>({lessons:this.chunks(x.slides.length,5,x.lessons)})),
+        bLessons:L.map((l,k)=>({title:l.title,src:c.slides[l.from-1]||'',from:l.from,to:l.to,meta:l.from<=l.to?(l.to-l.from+1)+' slides, '+l.tasks.length+' task'+(l.tasks.length===1?'':'s'):'“From” must not be after “to”',bd:l.from<=l.to?'#E6E7EC':'#B4483C',
+          setTitle:ev=>this.setLes(id,k,{title:ev.target.value}),setFrom:ev=>this.setLes(id,k,{from:cl(ev.target.value)}),setTo:ev=>this.setLes(id,k,{to:cl(ev.target.value)}),del:()=>this.delLesson(id,k)})),
+        bLessonTabs:L.map((l,k)=>{const on=k===li;return{t:(k+1)+'. '+(l.title||'Lesson')+' ('+l.tasks.length+')',go:()=>this.updE({li:k,ti:0}),bd:on?INK:'#D9DBE3',bg:on?INK:'#fff',fg:on?'#fff':INK}}),
+        bTasks:les?les.tasks.map((x,k)=>({kind:KIND[x.type],slide:x.slide,q:x.q||'Untitled question',warn:this.taskOk(x)?'':'Incomplete',bd:k===ti?INK:'#fff',go:()=>this.updE({ti:k})})):[],
+        bAddTypes:[['choice','Multiple choice','One correct answer from a list'],['number','Number','A value with an accepted margin'],['text','Written answer','Free text with a model answer']].map(([ty,tt,d])=>({t:tt,d,add:()=>this.addTask(id,li,ty)})),
+        bHasTask:!!t,bNoTask:!!les&&!t});
+      if(t){const up=o=>this.updT(id,li,ti,o);Object.assign(v,{bTKind:KIND[t.type],bTQ:t.q,bTSetQ:ev=>up({q:ev.target.value}),bTSlideSrc:c.slides[t.slide-1]||'',bTSlide:String(t.slide),bTSetSlide:ev=>up({slide:+ev.target.value}),
+        bTSlideOpts:Array.from({length:Math.max(0,les.to-les.from+1)},(_,k)=>({v:String(les.from+k),t:'Slide '+(les.from+k)})),bTChoice:t.type==='choice',bTNum:t.type==='number',bTText:t.type==='text',
+        bOpts:t.opts.map((o,k)=>{const ok=k===t.correct;return{val:o,ph:'Option '+(k+1),sym:ok?'✓':'',bd:ok?GRN:'#C5C9DA',bg:ok?GRN:'#fff',mark:()=>up({correct:k}),set:ev=>{const val=ev.target.value;up(x=>({opts:x.opts.map((y,j)=>j===k?val:y)}))},del:()=>up(x=>x.opts.length<=2?{}:{opts:x.opts.filter((_,j)=>j!==k),correct:x.correct===k?0:x.correct>k?x.correct-1:x.correct})}}),
+        bAddOpt:()=>up(x=>({opts:x.opts.concat([''])})),bTWhy:t.why,bTSetWhy:ev=>up({why:ev.target.value}),bTAns:t.answer,bTSetAns:ev=>up({answer:ev.target.value}),bTTol:t.tol,bTSetTol:ev=>up({tol:ev.target.value}),bTUnit:t.unit,bTSetUnit:ev=>up({unit:ev.target.value}),
+        bTMin:t.minWords,bTSetMin:ev=>up({minWords:Math.max(0,+ev.target.value||0)}),bTModel:t.model,bTSetModel:ev=>up({model:ev.target.value}),
+        bTDel:()=>{if(!confirm('Delete this task?'))return;this.updTasks(id,li,ts=>ts.filter((_,k)=>k!==ti));this.updE({ti:Math.max(0,ti-1)})},
+        bTDup:()=>{this.updTasks(id,li,ts=>{const a=ts.slice();a.splice(ti+1,0,Object.assign({},t,{id:this.uid(),opts:t.opts.slice()}));return a});this.updE({ti:ti+1})}})}
+      Object.assign(v,{bStats:[{v:L.length,l:'lessons'},{v:N,l:'slides'},{v:tc(c),l:'tasks'}],
+        bChecks:ck.map(([ok,tt,s])=>({t:tt,mark:ok?'✓':'!',bg:ok?GRN:'#B4483C',hasFix:!ok,fix:()=>this.updE({step:s})})),
+        bPubNote:pub(c)?'This course is live. Students see it under My courses. Edits apply immediately.':allOk?'Everything is ready. Preview it once, then publish.':'Fix the items marked below, then publish.',
+        bPubLabel:pub(c)?'Unpublish':'Publish course',bPubBg:pub(c)?'#fff':allOk?INK:'#D9DBE3',bPubFg:pub(c)?'#B4483C':allOk?'#fff':'#8A90AE',bPubCur:pub(c)||allOk?'pointer':'not-allowed',
+        bPublish:()=>{if(pub(c)){this.updC(id,()=>({status:'draft'}));this.toast('Unpublished','Students no longer see this course','—');return}if(!allOk){this.toast('Not ready yet','Fix the items marked in red','!');return}this.updC(id,()=>({status:'published'}));this.toast('Published','Students now see it under My courses','✓')}})}
+    const cp=st.cplay||{},pc=scr==='cplay'&&C.find(x=>x.id===cp.id);
+    if(pc&&pc.lessons.length){const L=pc.lessons,li=Math.min(cp.li||0,L.length-1),les=L[li],tasks=les.tasks,ti=Math.min(cp.ti||0,Math.max(0,tasks.length-1)),t=tasks[ti],prog=(cp.preview?st.cprev:(st.cprog||{})[pc.id])||{};
+      const done=k=>L[k].tasks.every(x=>(prog[x.id]||{}).chk),unl=k=>!pc.lock||k===0||done(k-1),sl=Math.max(les.from,Math.min(les.to,cp.sl!=null?cp.sl:(t?t.slide:les.from)));
+      const fin=()=>{this.toast(cp.preview?'End of preview':'Course complete',cp.preview?'Students reach this point after the last lesson':'Well done','✓');this.setState({screen:cp.preview?'builder':'lib'})};
+      const nextLesson=()=>{if(li>=L.length-1)return fin();if(!unl(li+1)){this.toast('Next lesson is locked','Check every task in this lesson first','—');return}this.cpSet({li:li+1,ti:0,sl:null})};
+      Object.assign(v,{cpPreview:!!cp.preview,cpBack:()=>this.setState({screen:cp.preview?'builder':'lib'}),cpSlide:pc.slides[sl-1]||'',cpCounter:(sl-les.from+1)+' / '+(les.to-les.from+1),
+        cpThumbs:Array.from({length:les.to-les.from+1},(_,k)=>{const n=les.from+k;return{src:pc.slides[n-1]||'',go:()=>this.cpSet({sl:n}),bd:n===sl?INK:'transparent',op:n===sl?1:.6}}),
+        cpSlPrev:()=>this.cpSet({sl:Math.max(les.from,sl-1)}),cpSlNext:()=>this.cpSet({sl:Math.min(les.to,sl+1)}),
+        cpKicker:(pc.title||'Untitled course')+', lesson '+(li+1)+' of '+L.length,cpLi:String(li),cpSetLi:ev=>{const k=+ev.target.value;if(unl(k))this.cpSet({li:k,ti:0,sl:null})},
+        cpLessonOpts:L.map((l,k)=>({v:String(k),t:(k+1)+'. '+l.title+(unl(k)?'':' (locked)'),dis:!unl(k)})),
+        cpTabs:tasks.map((x,k)=>({bg:k===ti?INK:(prog[x.id]||{}).chk?GRN:'#E6E7EC',go:()=>this.cpSet({ti:k,sl:null})})),
+        cpHasTask:!!t,cpNoTask:!t,cpPrevVis:ti>0?'visible':'hidden',cpPrev:()=>this.cpSet({ti:ti-1,sl:null}),
+        cpNext:()=>{if(t&&ti<tasks.length-1)this.cpSet({ti:ti+1,sl:null});else nextLesson()},cpNextLabel:t&&ti<tasks.length-1?'Next →':li<L.length-1?'Next lesson →':'Finish'});
+      if(t){const r=prog[t.id]||{},a=r.a,words=String(a||'').trim()?String(a).trim().split(/\s+/).length:0;
+        const ok=t.type==='choice'?a===t.correct:t.type==='number'?Math.abs(this.nm(a)-this.nm(t.answer))<=(this.nm(t.tol)||0):words>=t.minWords;
+        const can=t.type==='choice'?a!=null:String(a||'').trim()!=='',hot=!!r.chk;
+        const fb=t.type==='text'?(ok?'Submitted.':'Write at least '+t.minWords+' words.'):ok?'Correct.':'Not quite.'+(pc.reveal?(t.type==='choice'?' The correct answer is “'+t.opts[t.correct]+'”.':' Expected '+t.answer+(t.unit?' '+t.unit:'')+(this.nm(t.tol)?' (±'+t.tol+')':'')+'.'):' Try again.');
+        Object.assign(v,{cpCount:'Task '+(ti+1)+' of '+tasks.length+', '+KIND[t.type],cpQ:t.q,cpToSlide:()=>this.cpSet({sl:t.slide}),cpSlBg:sl===t.slide?'#ECEDF1':'#F2C774',cpSlLabel:sl===t.slide?'Slide '+(t.slide-les.from+1):'Back to its slide',
+          cpIsChoice:t.type==='choice',cpIsNum:t.type==='number',cpIsText:t.type==='text',
+          cpOpts:t.opts.map((o,k)=>{const sel=a===k;let bd=sel?INK:'#E6E7EC',bg=sel?'#F4F5F8':'#fff';if(r.chk){if(k===t.correct&&(sel||pc.reveal)){bd=GRN;bg='#EAF3EC'}else if(sel){bd='#B4483C';bg='#FBF3F2'}}return{t:o,bd,bg,pick:()=>this.cpRec(t.id,{a:k,chk:false}),keep:!!o.trim()}}).filter(o=>o.keep),
+          cpNum:a==null?'':a,cpSetNum:ev=>this.cpRec(t.id,{a:ev.target.value,chk:false}),cpUnit:t.unit,cpText:a||'',cpSetText:ev=>this.cpRec(t.id,{a:ev.target.value,chk:false}),cpWords:words+' words'+(t.minWords?', at least '+t.minWords:''),
+          cpFbShow:hot,cpFb:fb,cpFbBg:t.type==='text'?'#F4F5F8':ok?'#EAF3EC':'#FBF3F2',cpWhyShow:hot&&((t.type==='choice'&&!!(t.why||'').trim()&&(ok||pc.reveal))||(t.type==='text'&&ok&&!!(t.model||'').trim())),cpWhy:t.type==='text'?'Model answer: '+t.model:t.why,
+          cpCheck:()=>{if(can)this.cpRec(t.id,{chk:true})},cpCheckLabel:t.type==='text'?'Submit':'Check',cpChkBg:can?INK:'#D9DBE3',cpChkFg:can?'#fff':'#8A90AE',cpChkCur:can?'pointer':'not-allowed',
+          cpNextBg:hot?INK:'#fff',cpNextFg:hot?'#fff':INK,cpNextBd:hot?INK:'#D9DBE3'})}
+      else Object.assign(v,{cpNextBg:INK,cpNextFg:'#fff',cpNextBd:INK})}
+    return v}
+  renderVals(){
+    const st=this.state,pp0=this.pid(),PP=PX[pp0],LESSONS=PP.L,TASKS=PP.T,MIN=PP.MIN,PART=PP.PART,PTIME=PP.PTIME,i=Math.max(1,this.stepOf()),L=LESSONS[i],reveal=(this.props.answerMode??'After attempt')!=='Hidden',sc={},badgeNow=[];
+    const qmax={};Object.keys(QZ).forEach(l=>QZ[l].forEach((z,zi)=>qmax[l+'-'+zi]=z.items.length*10+20));
+    const taskMax=t=>Q2[t]?q2max(Q2[t]):t[0]==='q'?qmax[t.slice(1)]:SP[t][4];
+    Object.keys(QZ).forEach(l=>QZ[l].forEach((z,zi)=>{const id=l+'-'+zi;if(!st.qc[id])return;const ans=st.qa[id]||{};let ok=0;z.items.forEach(([q,o,an],ii)=>{const c=Array.isArray(o)?an:o;if(ans[ii]===c)ok++});sc['q'+id]=ok*10+(ok===z.items.length?20:0);
+      if(ok===z.items.length){if(id==='1-2')badgeNow.push('decision');if(id==='3-1')badgeNow.push('sceptic');if(id==='5-2')badgeNow.push('mapper');if(id==='7-2')badgeNow.push('checker')}}));
+    for(const l in st.viewed){const l0=String(l)[0],LL=l0==='b'?L2[+String(l).slice(1)]:l0==='c'?L3[+String(l).slice(1)]:PX.p1.L[l];if(!LL||l==='0')continue;if(Object.keys(st.viewed[l]).length>=LL.sl[1]-LL.sl[0]+1)sc['sl'+l]=10}
+    if(st.gut)sc.gut=10;
+    const kOkArr=Q3.map((r,k)=>Math.abs(num(st.kpi[k])-r[5])<=500),kOk=kOkArr.filter(Boolean).length;
+    if(st.kpiChecked){sc.kpi=kOk*10;if(kOk===4)badgeNow.push('kpi')}
+    const bf=[['decide','We must decide…','how to allocate $250k'],['by','…by','the start of Q4 2026'],['improve','…to improve','incremental contribution'],['subject','…subject to','risk limits, capacity, budget']];
+    const filled=bf.filter(([k])=>(st.brief[k]||'').trim().length>2).length,pc=Object.keys(st.peer).length;
+    if(st.briefSubmitted)sc.brief=filled*10+pc*5;
+    const right=LINES.reduce((s,l)=>s+ +l[5],0),wrong=LINES.reduce((s,l)=>s+ +l[6],0),ids=[...new Set(LINES.map(l=>l[0]))];
+    const g=num(st.grain),gOk=Math.abs(g-right)<0.51;if(st.grainChecked&&gOk){sc.grain=30;badgeNow.push('grain')}
+    const flagged=Object.keys(st.flags).map(Number).sort((x,y)=>x-y);
+    let logOk=0;const logRows=flagged.map(k=>{const r=RAW[k],e=st.log[k]||{},d=r[8]&&DEF[r[8]];const ok=d?(e.rule!=null&&e.rule!==''&&+e.rule===d[0]&&e.fix!=null&&e.fix!==''&&+e.fix===d[1]):(e.rule==='4'&&e.fix==='6');if(ok&&d)logOk++;return{k,r,e,d,ok}});
+    const found=new Set(flagged.map(k=>RAW[k][8]).filter(Boolean)).size,fp=flagged.filter(k=>!RAW[k][8]).length;
+    if(st.defChecked){sc.defects=Math.max(0,found*15-fp*5+Math.min(logOk,4)*10);if(found===4&&fp===0)badgeNow.push('hunter')}
+    const al=st.sim,dep=al.reduce((s,v)=>s+v,0),res=250-dep,mx=Math.max(...al),rc=Object.keys(st.simRules).length,proj=al.reduce((s,v,k)=>s+v*MK[k][2],0);
+    let verdict,vd,vOk=false;
+    if(dep===0){verdict='Postponement';vd='Nothing is deployed, so no new evidence is generated next quarter.'}
+    else if(mx===dep&&dep>=200){verdict='Unconditional bet';vd='Almost the whole budget on one market, justified only by a historical metric.'}
+    else if(res>=125&&mx<=100&&rc===3){verdict='Bounded test ✓';vd='Limited exposure, a reserve released on evidence, and explicit stop rules.';vOk=true}
+    else if(res>=125&&mx<=100){verdict='Almost a bounded test';vd='Exposure is limited, but the plan still needs all three stop rules.'}
+    else{verdict='Broad allocation without enough reserve';vd='Too much is committed before the incremental response is known.'}
+    if(st.simChecked&&vOk)sc.sim=40;
+    const mOk2=MEMO.filter((m,k)=>!!st.memoSel[k]===!!m[1]).length;
+    if(st.bossChecked){sc.boss=(st.boss===3?50:0)+mOk2*5;if(st.boss===3&&(st.best.sim||0)>=40)badgeNow.push('boss')}
+    for(const t in Q2){const q=Q2[t];if(q.type==='quiz'&&st.qc[t]){const ans=st.qa[t]||{};let ok=0;q.items.forEach((it,ii)=>{const c=Array.isArray(it[1])?it[2]:it[1];if(ans[ii]===c)ok++});sc[t]=ok*10+(ok===q.items.length?20:0)}
+      else if(q.type==='num'&&st.nc[t]){const a=st.na[t]||{};const ok=q.rows.filter((r,ri)=>Math.abs(num(a[ri],/k/.test(r[1]))-r[2])<=r[3]+1e-9).length;sc[t]=ok*10+(ok===q.rows.length?20:0)}
+      else if(q.type==='text'&&st.tc[t]){const a=st.ta[t]||{};sc[t]=q.fields.filter((f,fi)=>(a[fi]||'').trim().split(/\s+/).filter(Boolean).length>=3).length*10}}
+    if(sc['B1-1']===40&&sc['B1-2']===40)badgeNow.push('metric');if(sc['B3-1']===70)badgeNow.push('chart');if(sc['B5-2']===40)badgeNow.push('baseline');if(sc['B6-1']===40)badgeNow.push('backtest');if(sc['C3-0']===60)badgeNow.push('ledger');if(sc['C7-1']===50)badgeNow.push('roi');if(sc['C8-1']===60)badgeNow.push('gate');
+    LAST.sc=sc;LAST.badges=badgeNow;
+
+    const xp=Object.values(st.best).reduce((s,v)=>s+v,0);
+    const allAll=Object.values(PX.p1.T).flat().concat(Object.values(PX.p2.T).flat(),Object.values(PX.p3.T).flat()),doneAll=allAll.filter(t=>st.attempted[t]).length,allT=Object.values(TASKS).flat(),doneTasks=allT.filter(t=>st.attempted[t]).length;
+    const lessonMax=k=>TASKS[k].reduce((s,t)=>s+taskMax(t),0)+10, lessonXp=k=>TASKS[k].reduce((s,t)=>s+(st.best[t]||0),0)+(st.best['sl'+this.mk(k)]||0);
+    const doneM=[1,2,3,4,5,6,7,8].filter(k=>this.lessonDone(k)).length, resumeK=[1,2,3,4,5,6,7,8].find(k=>this.unlocked(k)&&!this.lessonDone(k));
+    const screen=st.screen||'lib',narrow=typeof window!=='undefined'&&window.innerWidth<760;this._lastNarrow=narrow;const _n0=0,isPlay=screen==='play';
+
+    // header
+    const segs=[1,2,3,4,5,6,7,8].map(k=>{const a=k===i,d=this.lessonDone(k),u=this.unlocked(k);const c=a?{bd:INK,bg:INK,fg:'#fff'}:d?{bd:'#B9D6C2',bg:'#EAF3EC',fg:GRN}:u?{bd:'#D9DBE3',bg:'#fff',fg:INK}:{bd:'#F1F2F5',bg:'#F1F2F5',fg:'#A0A5BF'};
+      return{n:d&&!a?'✓':pad(k),t:'Lesson '+pad(k)+': '+LESSONS[k].title,go:()=>this.go(k),cur:u?'pointer':'not-allowed',ml:k===5?'12px':'0',...c}});
+    // course
+    const parts=[['A',[1,2,3,4]],['B',[5,6,7,8]]].map(([p,ks])=>({name:PART[p],meta:ks.reduce((a,k)=>a+MIN[k],0)+' min, '+ks.filter(k=>this.lessonDone(k)).length+' of 4 done',ms:ks.map((k,j)=>{const LL=LESSONS[k],t=TASKS[k],td=t.filter(q=>st.attempted[q]).length,u=this.unlocked(k),d=this.lessonDone(k);
+      return{num:pad(k),title:LL.title,meta:'Slides '+LL.sl[0]+'–'+LL.sl[1]+', '+t.length+' task'+(t.length>1?'s':'')+', '+MIN[k]+' min',status:d?'✓ '+lessonXp(k)+' pts':!u?'Locked':td?td+' of '+t.length:'Start',stC:d?GRN:u?INK:'#A0A5BF',numC:d?GRN:'#5A6080',go:()=>this.go(k),cursor:u?'pointer':'not-allowed',op:u?1:.55,bt:j?'1px solid #EEF0F4':'none'}})}));
+    const badgeCards=BADGES.slice(4,12).concat(BADGES.slice(0,4),BADGES.slice(12)).filter(b=>st.screen!=='course'||(b[4]||'p1')===pp0).map(([id,code,name,how])=>{const on=!!st.badges[id];return{code,name,how:how+(on?', earned':''),bg:on?'#fff':'#E9EAEF',tile:on?Y:'#fff',tileFg:on?INK:'#8A90AE',fg:on?INK:'#5A6080'}});
+    const files=FILES.map(([name,href,d,type])=>({name,href,d,type}));
+
+    // slides
+    const c=this.cur(),[a,b]=L.sl,thumbs=[];for(let n=a;n<=b;n++)thumbs.push({src:PP.dir+'-slide-'+pad(n)+'.jpg',t:'Slide '+n,go:()=>this.slTo(n),bd:n===c?INK:'transparent',op:n===c?1:.6});
+
+    // current task
+    const tasks=TASKS[i].concat(['sum']),ti=Math.min(st.ti[this.mk(i)]||0,tasks.length-1),tk=tasks[ti],isQ=tk[0]==='q'||(!!Q2[tk]&&Q2[tk].type==='quiz'),isSum=tk==='sum';
+    let info={};if(Q2[tk]){const q=Q2[tk];info={slide:q.slide,kind:{quiz:'Quiz',num:'Calculation',text:'Written task'}[q.type],title:q.title,desc:q.desc}}else if(isQ){const z=QZ[tk[1]][+tk.slice(3)];info={slide:+z.k.replace(/\D/g,''),kind:'Quiz',title:z.t,desc:z.d}}else if(!isSum){const s=SP[tk];info={slide:s[0],kind:s[1],title:s[2],desc:s[3]}}
+    const bestT=isSum?0:(st.best[tk]||0),maxT=isSum?0:taskMax(tk);
+    const tabs=tasks.map((t,j)=>({t:t==='sum'?'Summary':tName(t),go:()=>this.setTask(j),bg:j===ti?INK:t==='sum'?(this.lessonDone(i)?Y:'#E6E7EC'):st.attempted[t]?GRN:'#E6E7EC'}));
+
+    // quiz
+    let qItems=[],qMsg='',qCheck=null;
+    if(isQ){const id=Q2[tk]?tk:tk.slice(1),z=Q2[tk]||QZ[tk[1]][+tk.slice(3)],ans=st.qa[id]||{},chk=!!st.qc[id];let ok=0;
+      qItems=z.items.map(([q,o,an,why],ii)=>{const opts=Array.isArray(o)?o:z.opts,correct=Array.isArray(o)?an:o,w=Array.isArray(o)?why:an,sel=ans[ii],good=sel===correct;if(good)ok++;
+        return{q,why:w||'',showWhy:chk&&reveal&&!!w,bd:chk?(good?GRN:'#B4483C'):'#E6E7EC',bg:chk?(good?'#F3F8F4':'#FBF3F2'):'#fff',opts:opts.map((t,oi)=>{let cc=sel===oi?ON:OFF;if(chk){if(sel===oi)cc=good?OK:BAD;else if(reveal&&oi===correct)cc=HINT}return{t,...cc,pick:()=>this.setState(s=>({qa:Object.assign({},s.qa,{[id]:Object.assign({},s.qa[id],{[ii]:oi})}),qc:Object.assign({},s.qc,{[id]:false})}))}})}});
+      const n=z.items.length;qMsg=chk?(ok===n?'All correct.':ok+' of '+n+' correct.'+(reveal?' Green shows the answer.':'')):'';qCheck=()=>this.attempt(tk,{qc:Object.assign({},st.qc,{[id]:true})})}
+    let numRows=[],nCheck=null,nMsg='',numNote='',isNum=false,isText=false,textFields=[],tCheck=null,tMsg='';const q2=Q2[tk];
+    if(q2&&q2.type==='num'){isNum=true;const a=st.na[tk]||{},chk=!!st.nc[tk];let ok=0;
+      numRows=q2.rows.map((r,ri)=>{const good=Math.abs(num(a[ri],/k/.test(r[1]))-r[2])<=r[3]+1e-9;if(good)ok++;return{label:r[0],unit:r[1],val:a[ri]??'',ans:(r[4]||String(r[2]))+' '+r[1],showAns:chk&&reveal&&!good,bd:chk?(good?GRN:'#B4483C'):'#E6E7EC',bg:chk?(good?'#F3F8F4':'#FBF3F2'):'#fff',set:e=>{const v=e.target.value;this.setState(s=>({na:Object.assign({},s.na,{[tk]:Object.assign({},s.na[tk],{[ri]:v})}),nc:Object.assign({},s.nc,{[tk]:false})}))}}});
+      nMsg=chk?(ok===q2.rows.length?'All correct.':ok+' of '+q2.rows.length+' correct.'):'';numNote=chk&&reveal?(q2.note||''):'';nCheck=()=>this.attempt(tk,{nc:Object.assign({},st.nc,{[tk]:true})})}
+    if(q2&&q2.type==='text'){isText=true;const a=st.ta[tk]||{};textFields=q2.fields.map(([label,ph],fi)=>({label,ph,val:a[fi]||'',set:e=>{const v=e.target.value;this.setState(s=>({ta:Object.assign({},s.ta,{[tk]:Object.assign({},s.ta[tk],{[fi]:v})}),tc:Object.assign({},s.tc,{[tk]:false})}))}}));
+      const fT=q2.fields.filter((f,fi)=>(a[fi]||'').trim().split(/\s+/).filter(Boolean).length>=3).length;tMsg=st.tc[tk]?fT+' of '+q2.fields.length+' parts written.':'At least 3 words per part.';tCheck=()=>this.attempt(tk,{tc:Object.assign({},st.tc,{[tk]:true})})}
+    // gut
+    const gutOpts=[['A','Indonesia','$255k','We are the largest market: $255k revenue in Q3 2026.'],['B','Thailand','+51%','We are the fastest-growing market: +51% year on year.'],['C','Vietnam','16.4%','We have the highest contribution margin: 16.4%.']].map(([opt,market,big,quote])=>{const on=st.gut===opt+', '+market;return{opt,market,big,quote,bg:on?'#FBF3DF':'#fff',bd:on?'#E2B65C':'#E6E7EC',pick:()=>this.attempt('gut',{gut:opt+', '+market})}});
+    // kpi
+    const kpiRows=Q3.map(([m,rev,pd,mk,rf,cc,yoy],k)=>{const sh=st.kpiChecked&&reveal;return{m,rev:fmt(rev),pd:fmt(pd),mk:fmt(mk),rf:fmt(rf),val:st.kpi[k]??'',set:e=>{const v=e.target.value;this.setState(s=>({kpi:Object.assign({},s.kpi,{[k]:v}),kpiChecked:false}))},bd:st.kpiChecked?(kOkArr[k]?GRN:'#B4483C'):'#E6E7EC',bg:st.kpiChecked?(kOkArr[k]?'#F3F8F4':'#FBF3F2'):'#fff',extra:sh?'Margin '+(cc/rev*100).toFixed(1)+'%, YoY +'+yoy+'%':''}});
+    const kpiMsg=st.kpiChecked?(kOk===4?'All correct.':kOk+' of 4 correct. Subtract all three cost lines.'+(reveal?' Model: 30,000; 25,000; 32,000; 14,000.':'')):'';
+    const mkC=(title,vals,f,dark)=>{const m=Math.max(...vals);return{title,bg:dark?INK:'#F4F5F8',fg:dark?'#fff':INK,track:dark?'rgba(255,255,255,.15)':'#DFE1E8',bars:Q3.map((r,k)=>({m:r[0],v:f(vals[k]),w:(vals[k]/m*100).toFixed(1)+'%',c:vals[k]===m?(dark?Y:INK):(dark?'#5B66B0':'#B9BEDA')}))}};
+    const compare=[mkC('Revenue, Q3',Q3.map(r=>r[1]),v=>'$'+fmt(v/1000)+'k'),mkC('Growth, YoY',Q3.map(r=>r[6]),v=>'+'+v+'%'),mkC('Contribution margin',Q3.map(r=>r[5]/r[1]*100),v=>v.toFixed(1)+'%'),mkC('Contribution, Q3',Q3.map(r=>r[5]),v=>'$'+fmt(v/1000)+'k',1)];
+    // brief
+    const briefFields=bf.map(([k,label,ph])=>({label,ph,val:st.brief[k]||'',set:e=>{const v=e.target.value;this.setState(s=>({brief:Object.assign({},s.brief,{[k]:v}),briefSubmitted:false}))}}));
+    const bv=k=>(st.brief[k]||'').trim()||'______';
+    const caseOpts=['Own project','PacificCart','Public dataset'].map((t,k)=>({t,...(st.caseSel===k?ON:OFF),pick:()=>this.setState({caseSel:k})}));
+    const peerOpts=PEER.map((t,k)=>{const on=!!st.peer[k];return{t,mark:on?'✓':'+',...(on?ON:OFF),pick:()=>this.setState(s=>{const p=Object.assign({},s.peer);if(p[k])delete p[k];else p[k]=true;return{peer:p,briefSubmitted:false}})}});
+    const tm=st.timer,left=tm?Math.max(0,Math.round((tm.end-Date.now())/1000)):null;
+    // grain
+    const showDup=st.grainMode===1;
+    const lines=LINES.map((l,k)=>{const first=k===0||LINES[k-1][0]!==l[0];return{id:l[0],ln:l[1],lv:(+l[5]).toFixed(2),ot:(+l[6]).toFixed(2),bg:ids.indexOf(l[0])%2?'#F7F8FA':'#fff',bt:first&&k?'1px solid #E6E7EC':'none',otColor:showDup&&!first?'#B4483C':INK,otBg:showDup?(first?'#EAF3EC':'#F8ECEA'):'transparent'}});
+    const grainMsg=!st.grainChecked?'':gOk?'Correct.':Math.abs(g-wrong)<0.51?'That is the double-counted figure.':'Not quite. Try “Show repeats”.';
+    const grainModes=['Raw view','Show repeats'].map((t,k)=>({t,bg:st.grainMode===k?INK:'transparent',fg:st.grainMode===k?'#fff':INK,pick:()=>this.setState({grainMode:k})}));
+    // defects
+    const rawRows=RAW.map((r,k)=>{const f=!!st.flags[k],hit=st.defChecked&&reveal&&r[8];return{toggle:()=>this.setState(s=>{const fl=Object.assign({},s.flags);if(fl[k])delete fl[k];else fl[k]=true;return{flags:fl,defChecked:false}}),bg:f?'#FBF5E6':'transparent',box:f?Y:'transparent',cells:COLS.map((ci,j)=>({v:r[ci]===''?'∅':r[ci],al:j>=3?'right':'left',bg:hit&&r[9]===ci?'#F8ECEA':'transparent'}))}});
+    const qlog=logRows.map(({k,r,e,d,ok})=>{const upd=key=>ev=>{const v=ev.target.value;this.setState(s=>({log:Object.assign({},s.log,{[k]:Object.assign({},s.log[k],{[key]:v})}),defChecked:false}))};
+      return{id:r[0],sub:r[1]+', '+r[2],rule:e.rule??'',fix:e.fix??'',setRule:upd('rule'),setFix:upd('fix'),bd:st.defChecked?(ok?GRN:'#B4483C'):'#E6E7EC',showWhy:st.defChecked&&reveal,why:d?d[2]:'This row passes every rule. Leave it as is.'}});
+    const defMsg=st.defChecked?'Found '+found+' of 4'+(fp?', '+fp+' clean flagged (−'+fp*5+')':'')+'. '+logOk+' log entr'+(logOk===1?'y':'ies')+' right.':'';
+    const ruleOpts=[{v:'',t:'Rule broken…'}].concat(RULES.map((t,v)=>({v:String(v),t}))),fixOpts=[{v:'',t:'Decision…'}].concat(FIXES.map((t,v)=>({v:String(v),t})));
+    // sim
+    const simRows=MK.map(([m,col],k)=>({m,c:col,v:'$'+al[k]+'k',raw:al[k],set:e=>{let v=+e.target.value;const others=dep-al[k];if(v+others>250)v=250-others;this.setState(s=>{const n=s.sim.slice();n[k]=v;return{sim:n,simChecked:false}})}}));
+    const simBar=MK.map(([m,col],k)=>({t:m,w:(al[k]/250*100)+'%',c:col})).concat([{t:'Reserve',w:(res/250*100)+'%',c:'#ECEDF1'}]);
+    const simStats=[{l:'Deployed now',v:'$'+dep+'k',c:INK},{l:'Held in reserve',v:'$'+res+'k',c:INK},{l:'Largest single bet',v:dep?Math.round(mx/250*100)+'%':'0%',c:mx>100?'#B4483C':INK},{l:'Naive projection',v:'$'+fmt(proj)+'k ?',c:'#5A6080'}];
+    const simRules=['Max spend','Target contribution','Stop condition'].map((t,k)=>{const on=!!st.simRules[k];return{t,mark:on?'✓':'+',...(on?ON:OFF),pick:()=>this.setState(s=>{const r=Object.assign({},s.simRules);if(r[k])delete r[k];else r[k]=true;return{simRules:r,simChecked:false}})}});
+    const simMsg=st.simChecked?(vOk?'Plan locked.':'Locked as “'+verdict.replace(' ✓','')+'”. Adjust to earn points.'):'';
+    // boss
+    const bossOpts=BOSS.map(([t,d],k)=>{let cc=st.boss===k?ON:OFF;if(st.bossChecked){if(st.boss===k)cc=k===3?OK:BAD;else if(reveal&&k===3)cc=HINT}return{t,d,...cc,pick:()=>this.setState({boss:k,bossChecked:false})}});
+    const memoOpts=MEMO.map(([t,good],k)=>{const sel=!!st.memoSel[k];let cc=sel?ON:OFF;if(st.bossChecked&&reveal){if(sel)cc=good?OK:BAD;else if(good)cc=HINT}return{t,...cc,pick:()=>this.setState(s=>{const m=Object.assign({},s.memoSel);if(m[k])delete m[k];else m[k]=true;return{memoSel:m,bossChecked:false}})}});
+    const words=st.memo.trim()?st.memo.trim().split(/\s+/).length:0;
+    const bossMsg=st.bossChecked?(st.boss===3?'Defensible.':st.boss==null?'Pick a recommendation.':'That bets everything on one metric.')+' Memo: '+mOk2+' of '+MEMO.length+'.':'';
+
+    // footer
+    const FOOT={gut:[null,'',st.gut?'Your pick: '+st.gut+'.':'Pick one option.'],kpi:[()=>this.attempt('kpi',{kpiChecked:true}),'Check',kpiMsg],brief:[()=>this.attempt('brief',{briefSubmitted:true}),'Submit brief',st.briefSubmitted?filled+' of 4 blanks, '+pc+' of '+PEER.length+' checks.':''],grain:[()=>this.attempt('grain',{grainChecked:true}),'Check',grainMsg],defects:[()=>this.attempt('defects',{defChecked:true}),'Check log',defMsg],sim:[()=>this.attempt('sim',{simChecked:true}),'Lock in plan',simMsg],boss:[()=>this.attempt('boss',{bossChecked:true}),'Submit',bossMsg]};
+    const ft=isSum?[null,'','']:isQ?[qCheck,'Check',qMsg]:isNum?[nCheck,'Check',nMsg]:isText?[tCheck,'Submit',tMsg]:FOOT[tk];
+    const done=this.lessonDone(i),nextU=i<8&&this.unlocked(i+1),hot=isSum?(i===8||nextU):!!st.attempted[tk];
+    const leftN=TASKS[i].filter(t=>!st.attempted[t]).length,nextP={p1:'p2',p2:'p3'}[pp0];
+    const sumTasks=TASKS[i].map((t,j)=>{const on=!!st.attempted[t];return{t:tName(t),mark:on?'✓':'',bg:on?GRN:'#fff',bd:on?GRN:'#C5C9DA',r:(st.best[t]||0)+' / '+taskMax(t),go:()=>this.setTask(j)}});
+
+    const T=st.toast;const toastEl=T?React.createElement('div',{key:T.k,style:{position:'fixed',right:24,bottom:24,zIndex:300,animation:'aiaToast 2.8s ease forwards',background:INK,color:'#fff',borderRadius:16,padding:'12px 16px',display:'flex',gap:12,alignItems:'center',boxShadow:'0 18px 44px rgba(10,14,44,.3)',fontFamily:'Montserrat,sans-serif'}},React.createElement('div',{style:{width:38,height:38,borderRadius:12,background:Y,color:INK,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:"'IBM Plex Mono',monospace",fontSize:12}},T.code||'+'),React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:2}},React.createElement('span',{style:{fontSize:15,fontWeight:800,color:Y}},T.t),T.s?React.createElement('span',{style:{fontSize:12,color:'#DADDF2'}},T.s):null)):null;
+
+    const tkOn=!info.slide||c===info.slide;
+    return{...this.studioVals(),xp,badgeTotal:BADGES.length,tkSlideBg:tkOn?'#ECEDF1':'#F2C774',tkSlideLabel:tkOn?'Slide '+info.slide:'Back to slide '+info.slide,badgeCount:Object.keys(st.badges).length,toastEl,
+      isLib:screen==='lib',isCourse:screen==='course',isPlay,showCrumb:screen==='course'||isPlay,showCrumbM:isPlay&&!narrow,showSegs:isPlay&&typeof window!=='undefined'&&window.innerWidth>=1100,crumbMission:'Lesson '+pad(i),
+      goCourse:()=>this.setState({screen:'course'}),
+      rootH:(isPlay||screen==='cplay')&&!narrow?'100vh':'auto',rootOv:(isPlay||screen==='cplay')&&!narrow?'hidden':'visible',playDir:narrow?'column':'row',secFlex:narrow?'none':'1.45 1 0',stageFlex:narrow?'none':'1',asideFlex:narrow?'none':'1 1 0',bodyOv:narrow?'visible':'auto',panelMinW:narrow?'0':'400px',panelMaxW:narrow?'none':'620px',
+      segs,libPct:Math.round(doneAll/allAll.length*100)+'%',libDone:doneAll+' / '+allAll.length,
+      addOpen:!!st.addOpen,openAdd:()=>this.setState({addOpen:true}),closeAdd:()=>this.setState({addOpen:false}),stop:e=>e.stopPropagation(),tryLecture:()=>this.setState({addOpen:false,screen:'course'}),
+      addSteps:[{n:1,t:'Upload slides',d:'The file is split into slides, like the three modules of this course.'},{n:2,t:'Group slides into lessons',d:'Choose which slides belong together and in what order.'},{n:3,t:'Attach tasks to slides',d:'Multiple choice, matching, numeric answers and free text. Each task opens next to its slide.'}],
+      parts,badgeCards,files,dashStats:[{v:xp,l:'points'},{v:doneAll+'/'+allAll.length,l:'tasks done'},{v:Object.keys(st.badges).length+'/'+BADGES.length,l:'badges'}],contImgs:[{src:PP.dir+'-slide-'+pad(LESSONS[resumeK||1].sl[0])+'.jpg'}],contKicker:'AI Analytics, '+PP.label+', Lesson '+pad(resumeK||1),contTitle:LESSONS[resumeK||1].title,contMeta:TASKS[resumeK||1].filter(t=>st.attempted[t]).length+' of '+TASKS[resumeK||1].length+' tasks, about '+MIN[resumeK||1]+' min',contPct:Math.round(TASKS[resumeK||1].filter(t=>st.attempted[t]).length/TASKS[resumeK||1].length*100)+'%',events:[],resume:()=>this.go(resumeK||1),resumeLabel:!doneTasks?'Start lesson 01':resumeK?'Continue lesson '+pad(resumeK):'Review lesson 01',courseStat:[1,2,3,4,5,6,7,8].reduce((a,k)=>a+lessonXp(k),0)+' points, '+doneM+' of 8 lessons done',
+      slideSrc:PP.dir+'-slide-'+pad(c)+'.jpg',slideAlt:'Slide '+c,thumbs,slCounter:c+' / 38',slPrev:()=>this.slMove(-1),slNext:()=>this.slMove(1),
+      isFull:st.full,openFull:()=>this.openFull(),closeFull:()=>this.closeFull(),downloadPdf:()=>this.downloadPdf(),pdfLabel:st.pdfBusy?'Preparing…':'PDF',
+      fsPos:st.full?'fixed':'relative',fsZ:st.full?'200':'auto',fsBg:st.full?'#0E1338':'transparent',fsPad:st.full?'24px 24px 84px':'0',
+      panelKicker:'Lesson '+pad(i)+', '+PART[L.part],missionXp:lessonXp(i)+' / '+lessonMax(i)+' pts',missionTitle:L.title,tabs,
+      notSum:!isSum,tkCount:isSum?'':'Task '+(ti+1)+' of '+TASKS[i].length+', '+info.kind,tkSlide:info.slide,tkSlideGo:()=>info.slide&&this.slTo(info.slide),tkTitle:info.title||'',tkDesc:info.desc||'',
+      tkXp:bestT?bestT+' / '+maxT+' pts':'+'+maxT+' pts',tkXpBg:bestT>=maxT&&maxT?Y:'#F1F2F5',
+      isGut:tk==='gut',isQuiz:isQ,isKpi:tk==='kpi',isBrief:tk==='brief',isGrain:tk==='grain',isDef:tk==='defects',isSim:tk==='sim',isBoss:tk==='boss',isSum,isLast:i===8,isNum,isText,numRows,numNote,numNoteShow:!!numNote,textFields,outputs:PP.wk.slice(0,3).map(([t,d])=>({t,d})),wkNote:PP.wk[3],crumbPart:isPlay?PP.label:PP.label+', '+PP.title,courseTitle:PP.title,courseSub:PP.sub,dashParts:['p1','p2','p3'].map(q=>{const X=PX[q],all=Object.values(X.T).flat(),d=all.filter(t=>st.attempted[t]).length;return{src:X.dir+'-slide-01.jpg',t:X.label+', '+X.title,meta:d+' / '+all.length+' tasks',go:()=>this.openPart(q)}}),
+      gutOpts,qItems,kpiRows,kpiShow:st.kpiChecked&&(kOk===4||reveal),compare,
+      briefFields,briefSentence:'“We must decide '+bv('decide')+' by '+bv('by')+' to improve '+bv('improve')+' subject to '+bv('subject')+'.”',caseOpts,peerOpts,
+      timerText:left==null?'4:00':Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),timerColor:left!=null&&left<=30?'#B4483C':INK,timerPhase:tm?(left?tm.label:tm.label+': time is up'):'Timer',
+      startWrite:()=>this.setState({timer:{end:Date.now()+240000,label:'Individual work'}}),startPeer:()=>this.setState({timer:{end:Date.now()+180000,label:'Peer review'}}),
+      showModelBrief:st.modelBrief,modelBriefLabel:st.modelBrief?'Hide model answer':'Show PacificCart model answer',toggleModelBrief:()=>this.setState({modelBrief:!st.modelBrief}),
+      grainModes,lines,grain:st.grain,setGrain:e=>this.setState({grain:e.target.value,grainChecked:false}),grainShow:st.grainChecked&&(gOk||reveal),grainRight:usd(right),grainWrong:usd(wrong),grainRatio:(wrong/right).toFixed(1),
+      rawRows,qlog,logEmpty:!flagged.length,flagCount:flagged.length,ruleOpts,fixOpts,
+      simRows,simBar,simStats,simRules,simVerdict:verdict,simVerdictD:vd,simVerdictBg:vOk?'#FBF3DF':'#F4F5F8',resetSim:()=>this.setState({sim:[0,0,0,0],simRules:{},simChecked:false}),
+      bossOpts,memoOpts,memo:st.memo,setMemo:e=>this.setState({memo:e.target.value}),memoCount:words+' words',bossShow:st.bossChecked&&reveal,gutLine:st.gut?'In lesson 01 your gut pick was '+st.gut+'.':'',
+      sumKicker:done?'Lesson complete':'Summary',sumC:done?GRN:'#5A6080',sumTitle:done?(i<8?'Lesson '+pad(i+1)+' is open':PP.label+' complete'):leftN+' task'+(leftN>1?'s':'')+' still to check',
+      sumDesc:done?'You earned '+lessonXp(i)+' of '+lessonMax(i)+' points. Retry any task to raise your score.':'Press Check on every task to open the next lesson. Your score does not block you.',sumTasks,rules:L.rules.map(t=>({t})),
+      hasCheck:!!ft[0],footCheck:ft[0]||(()=>{}),footLabel:ft[1],footMsg:ft[2],
+      prevVis:ti>0?'visible':'hidden',tkPrev:()=>this.setTask(ti-1),
+      tkNext:()=>{if(!isSum)this.setTask(ti+1);else if(i<8)this.go(i+1);else if(nextP){this.openPart(nextP);window.scrollTo({top:0})}else this.setState({screen:'course'})},
+      tkNextLabel:!isSum?(ti===tasks.length-2?'Summary →':'Next →'):i<8?'Lesson '+pad(i+1)+' →':nextP?PX[nextP].label+' →':'Back to course',
+      nextBg:hot?INK:'#fff',nextFg:hot?'#fff':INK,nextBd:hot?INK:'#D9DBE3'};
+  }
+}
+</script>
+</body>
+</html>
